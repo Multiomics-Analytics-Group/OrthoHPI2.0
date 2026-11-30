@@ -26,6 +26,8 @@ def card(slot, key, title, description, page, ready, locked_note):
 
 
 web_utils.show_header()
+st.caption('Start with *General analysis*, or pick organisms below to compare parasites, '
+           'compare hosts or view an interaction network.')
 
 host, parasite = web_utils.get_selection()
 parasite_hosts = organism_picker.hosts_of(config, data_dir, parasite) if parasite else []

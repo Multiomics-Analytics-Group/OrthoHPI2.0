@@ -60,7 +60,7 @@ def row_positions(labels, row):
 
 
 TITLE = 'OrthoHPI 2.0'
-SUBTITLE = 'Orthology Prediction of Host-Parasite PPIs'
+SUBTITLE = 'Orthology-predicted host–parasite protein–protein interactions'
 
 
 def navigation():

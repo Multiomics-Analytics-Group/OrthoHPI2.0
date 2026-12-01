@@ -554,7 +554,7 @@ def generate_cell_type_bars(marks, blocks):
     return style_cell_type_figure(figure, blocks)
 
 
-@st.cache_data(max_entries=6, ttl=1800)
+@st.cache_data(max_entries=6, ttl=1800, show_spinner=False)
 def get_enrichment(pred_df, data_dir, side, config_file):
     '''
     The processes over-represented among one side of the network, against the proteins
@@ -1324,10 +1324,11 @@ with nav.body:
             if st.session_state.get('net_enrichment_for') == run_for:
                 show_active_filters(page_filters)
                 # the sides are tested one at a time and carried together with the side on each row
-                enrichment = pd.concat([get_enrichment(df_select[df_select['weight'] >= score],
-                                                       data_dir, s,
-                                                       web_utils.get_config_file()).assign(side=s)
-                                        for s in SIDES], ignore_index=True)
+                with st.spinner('Running enrichment analysis...'):
+                    enrichment = pd.concat([get_enrichment(df_select[df_select['weight'] >= score],
+                                                           data_dir, s,
+                                                           web_utils.get_config_file()).assign(side=s)
+                                            for s in SIDES], ignore_index=True)
                 if not enrichment.empty:
                     fdr = st.radio('False discovery rate', (0.01, 0.05, 0.1), index=1,
                                    horizontal=True)
@@ -1422,7 +1423,7 @@ with nav.body:
                                    surface_calls)
                 nx.set_node_attributes(G, MUTED_COLOR, 'color')
                 nx.set_node_attributes(G, highlight_color, 'color')
-                net = GraphNetwork(height="450px", width="100%",
+                net = GraphNetwork(height=f'{NETWORK_HEIGHT}px', width="100%",
                               bgcolor=NETWORK_BACKGROUND, font_color=LABEL_FONT_COLOR)
                 net.from_nx(G)
                 G = None
@@ -1432,16 +1433,19 @@ with nav.body:
                 st.subheader("Nodes annotated to the selected biological processes")
                 st.caption('The network with the proteins annotated to the biological '
                            'processes selected in the table in pink and the remainder in grey.')
-                ppi_network(nodes=nodes, edges=edges, options=network_options(net),
-                            height=500, clickable=False,
-                            key=f'enrichment_network_{selected_parasite}')
+                # the width of the network above, so the two line up
+                enrichment_network_column, _ = st.columns([2, 1], gap='medium')
+                with enrichment_network_column:
+                    ppi_network(nodes=nodes, edges=edges, options=network_options(net),
+                                height=NETWORK_HEIGHT, clickable=False,
+                                key=f'enrichment_network_{selected_parasite}')
+                    st.download_button(
+                        label="Download Network as Html",
+                        data=html_data,
+                        file_name=f'{selected_parasite}_enrichment_network.html',
+                        mime='text/html',
+                    )
                 net = None
-                st.download_button(
-                    label="Download Network as Html",
-                    data=html_data,
-                    file_name=f'{selected_parasite}_enrichment_network.html',
-                    mime='text/html',
-                )
 
 nav.finish()
 

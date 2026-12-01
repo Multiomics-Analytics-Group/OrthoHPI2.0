@@ -43,7 +43,7 @@ HEATMAP_ROW = 0.2
 # inches each strip over the columns takes
 STRIP = 0.085
 # the parasite proteins behind a cell, one hue from light to dark on a log scale
-CELL_SCALE = ['#c7e6c0', '#93cf8c', '#55ae5d', '#23843f', '#00501f']
+CELL_SCALE = ['#c6dbef', '#92c4de', '#4a98c9', '#1764ab', '#08306b']
 CELL_CAP = 20
 # how a niche that cannot reach a group is drawn, and the rows a block's title takes
 UNREACHABLE = {'facecolor': '#f0f0f0', 'edgecolor': '#c4c4c4', 'hatch': '////', 'linewidth': 0}

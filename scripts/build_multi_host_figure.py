@@ -5,8 +5,9 @@ link counts as shared when both hosts carry a protein of the host group interact
 the parasite's. A link missing from a host is explained with the first filter its host
 group fails there: the group is absent from the host proteome, the TISSUES filter
 keeps no member in a tissue the parasite infects, the DeepLoc filter keeps no remaining
-member in a location the parasite reaches, or it is available and STRING transferred
-nothing -- a fourth case the comparison counts but which no link has fallen into. Writes
+member in a location the parasite reaches. A link whose host group passes all three is
+transferred in every host, since its score is per pair of groups, so finding one missing
+means the comparison has drifted from the pipeline and stops the script. Writes
 paper/tables/multi_host.csv and paper/figures/multi_host.svg/.png.
 '''
 import argparse
@@ -25,17 +26,15 @@ import utils
 from pipeline import filters, main
 from scripts import figure_style
 
-REASONS = ['absent', 'not expressed', 'out of reach', 'not transferred']
+REASONS = ['absent', 'not expressed', 'out of reach']
 REASON_LABELS = {
     'absent': 'orthologous group absent from the host',
     'not expressed': 'removed by the TISSUES filter',
     'out of reach': 'removed by the DeepLoc filter',
-    'not transferred': 'available, not transferred',
 }
-# three well-separated greys for the causes that occur, outlined so the palest still
-# reads on white; the fourth is classified and counted but has never had a link to draw
+# three well-separated greys, outlined so the palest still reads on white
 REASON_COLORS = {'absent': '#2b2b2b', 'not expressed': '#7a7a7a',
-                 'out of reach': '#c4c4c4', 'not transferred': '#ececec'}
+                 'out of reach': '#c4c4c4'}
 REASON_EDGE = '#4d4d4d'
 ALL_HOSTS_COLOR = '#3b3b3b'
 SOME_HOSTS_COLOR = '#b4b4b4'
@@ -87,7 +86,8 @@ def why_missing(link, host, parasite, members, tissues, reachable):
         return 'not expressed'
     if not expressed & reachable[parasite['niche']]:
         return 'out of reach'
-    return 'not transferred'
+    raise RuntimeError(f'link {link.Index} passes every filter in host {host} but was not '
+                       'transferred there; the comparison no longer matches the pipeline')
 
 
 def compare(config_file, data_dir):

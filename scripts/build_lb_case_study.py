@@ -35,10 +35,9 @@ from scripts.build_multi_host_figure import (REASON_COLORS, REASON_EDGE, REASON_
 
 SHARED_COLOR = '#3b3b3b'
 # the mark in a matrix cell a host lacks, by cause
-REASON_MARKS = {'absent': '–', 'not expressed': 'T', 'out of reach': 'L',
-                'not transferred': '?'}
+REASON_MARKS = {'absent': '–', 'not expressed': 'T', 'out of reach': 'L'}
 REASON_SHORT = {'absent': 'group absent', 'not expressed': 'TISSUES filter',
-                'out of reach': 'DeepLoc filter', 'not transferred': 'not transferred'}
+                'out of reach': 'DeepLoc filter'}
 INKSCAPE = '/Applications/Inkscape.app/Contents/MacOS/inkscape'
 # host gene names listed on a column before the rest are counted
 LABEL_NAMES = 2

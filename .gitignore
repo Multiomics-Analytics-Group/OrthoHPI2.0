@@ -168,3 +168,5 @@ poster/*-inkscape-backup.svg
 .vscode/
 
 logos/
+paper/alphafold/colabfold_out/
+paper/alphafold/colabfold_direct_input*.csv

@@ -27,7 +27,6 @@ ABSENT_COLOR = '#e0e0e0'
 ABSENT_GROUP = 'orthologous group absent from the host'
 NOT_EXPRESSED = 'removed by the tissue expression filter'
 OUT_OF_REACH = 'removed by the subcellular localisation filter'
-NOT_TRANSFERRED = 'available, but not transferred'
 # most gene symbols in an orthologous group label before the rest are left to the hover
 SYMBOLS_IN_LABEL = 3
 # the label is cut here whatever the count, since parasite proteins without a symbol are
@@ -494,7 +493,10 @@ def explain_host_specific(links, all_hosts, data_dir, config, parasite_taxid, ho
             elif not reachable[host].get(link.group2):
                 reason = OUT_OF_REACH
             else:
-                reason = NOT_TRANSFERRED
+                # the score is per pair of groups, so a group passing every filter carries
+                # the link in every host
+                raise RuntimeError(f'{link.group2} passes every filter in {host} but its '
+                                   'link was not transferred there')
             missing.append([group_label(link.host_proteins, link.group2),
                             ', '.join(link.parasite_proteins), link.combination,
                             short_name(host), reason])

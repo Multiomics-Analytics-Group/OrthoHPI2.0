@@ -1,11 +1,12 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import web_utils
+import pandas as pd
 import streamlit as st
 import body_figure
 import section_nav
-from multi_host import (ABSENT_GROUP, NOT_EXPRESSED, NOT_TRANSFERRED, OUT_OF_REACH,
-                        explain_host_specific, generate_combination_bars,
+from multi_host import (ABSENT_GROUP, NOT_EXPRESSED, OUT_OF_REACH,
+                        explain_host_specific, generate_combination_bars, short_name,
                         generate_link_matrix, get_host_coverage, get_link_combinations,
                         get_multi_host_predictions)
 
@@ -84,12 +85,15 @@ with nav.body:
         reasons = explain_host_specific(links, all_hosts, data_dir, config,
                                         edges['taxid1'].iloc[0], hosts_taxids)
         if reasons is not None and not reasons.empty:
-            # the reasons in the order the filters are applied, leaving out those with no links
-            counts = reasons['Reason'].value_counts().reindex(
-                [ABSENT_GROUP, NOT_EXPRESSED, OUT_OF_REACH, NOT_TRANSFERRED], fill_value=0)
-            counts = counts[counts > 0]
-            st.dataframe(counts.rename('Missing links').rename_axis('Reason').reset_index(),
-                         width='content', hide_index=True)
+            # one row per host, the reasons in the order the filters are applied, leaving
+            # out those with no links
+            counts = pd.crosstab(reasons['Missing from'], reasons['Reason']).reindex(
+                index=[short_name(host) for host in all_hosts],
+                columns=[ABSENT_GROUP, NOT_EXPRESSED, OUT_OF_REACH], fill_value=0)
+            counts = counts.loc[:, counts.sum() > 0]
+            counts.insert(0, 'Missing links', counts.sum(axis=1))
+            st.dataframe(counts.rename_axis('Host').reset_index(), width='content',
+                         hide_index=True)
             with st.expander(f'Missing links ({len(reasons)})'):
                 st.dataframe(reasons, width='stretch', height=400, hide_index=True)
         elif reasons is None:

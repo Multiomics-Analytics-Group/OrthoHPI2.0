@@ -625,12 +625,15 @@ def get_enrichment_dotplot(enrichment_df, top_n=GO_TOP_N, selected_terms=None):
     '''
     The enriched processes as a ranked dot plot: the most significant terms, named on
     the axis, placed by odds ratio, sized by how many proteins of the network carry them
-    and shaded by significance. The processes in `selected_terms` are ringed in the colour
-    they are highlighted in on the network, and added where they fall outside the top.
+    and shaded by significance. A term sharing half its network proteins (Jaccard) with a
+    more significant one is left out. The processes in `selected_terms` are ringed in the
+    colour they are highlighted in on the network, and added where they fall outside the top.
     '''
     selected_terms = set(selected_terms or [])
     view = prepare_enrichment_view(enrichment_df)
-    top = view.nsmallest(top_n, 'fdr_bh')
+    members = {t: set(n.split(',')) for t, n in zip(view['go_id'], view['nodes'])}
+    order = view.sort_values(['fdr_bh', 'go_id'])['go_id'].tolist()
+    top = view[view['go_id'].isin(utils.first_distinct_terms(order, members, top_n))]
     view = pd.concat([top, view[view['go_term'].isin(selected_terms)
                                 & ~view.index.isin(top.index)]])
     view = view.sort_values('odds_ratio_plot')
@@ -1366,7 +1369,9 @@ with nav.body:
                     help='The ranked view shows the '
                          f'{GO_TOP_N} most significantly over-represented processes, positioned by '
                          'odds ratio, sized by the number of proteins annotated to each and shaded '
-                         'by significance. The volcano shows every process tested, with those '
+                         'by significance; a process sharing at least half its proteins in the '
+                         'network with a more significant one is left out of it, but stays in the '
+                         'table. The volcano shows every process tested, with those '
                          'passing the selected FDR highlighted. The hierarchy nests each process '
                          'within the closest enriched process above it in the Gene Ontology; click '
                          'a block to zoom in. Processes selected in the table below are ringed '

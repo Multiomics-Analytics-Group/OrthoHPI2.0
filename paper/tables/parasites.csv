@@ -4,20 +4,6 @@ Trichinella nativa,Nematoda,M,I,"intestine, muscle, brain, heart, lung",human,23
 Trichinella nelsoni,Nematoda,M,I,"intestine, muscle, brain, heart, lung",human,1542
 Trichinella pseudospiralis,Nematoda,M,I,"intestine, muscle, brain, heart, lung",human; pig,1592; 1138
 Trichinella spiralis,Nematoda,M,I,"intestine, brain, heart, muscle, lung",human; pig,1643; 1209
-Cryptosporidium muris,Apicomplexa,U,I,"stomach, intestine",human; rat; mouse,325; 155; 293
-Cryptosporidium parvum,Apicomplexa,U,I,"small intestine, intestine",human,195
-Plasmodium berghei,Apicomplexa,U,I,"skin, liver, blood, brain, spleen",rat; mouse,2052; 2386
-Plasmodium falciparum,Apicomplexa,U,I,"skin, liver, blood, brain, spleen",human,2794
-Plasmodium knowlesi,Apicomplexa,U,I,"skin, liver, blood",human,1917
-Plasmodium vivax,Apicomplexa,U,I,"skin, liver, blood",human,2500
-Plasmodium yoelii,Apicomplexa,U,I,"skin, liver, blood, spleen",rat; mouse,1996; 2497
-Toxoplasma gondii,Apicomplexa,U,I,"blood, brain, eye, heart, muscle, placenta, lymph node",human,444
-Leishmania braziliensis,Kinetoplastida,U,I,"skin, nose, mouth, macrophage, blood",human; mouse,769; 895
-Leishmania infantum,Kinetoplastida,U,I,"liver, spleen, bone marrow, lymph node, skin, blood, macrophage",human,376
-Leishmania major,Kinetoplastida,U,I,"skin, blood, macrophage",human,334
-Trypanosoma cruzi,Kinetoplastida,U,I,"skin, heart, colon, intestine, muscle, blood, eye",human,3509
-Trachipleistophora hominis,Microsporidia,U,I,"muscle, eye",human,1
-Vittaforma corneae,Microsporidia,U,I,eye,human,32
 Ancylostoma ceylanicum,Nematoda,M,E,"skin, lung, small intestine, intestine",human,1143
 Angiostrongylus cantonensis,Nematoda,M,E,"lung, brain",rat; mouse,554; 615
 Angiostrongylus costaricensis,Nematoda,M,E,"mesenteric artery, intestine, blood",rat; mouse,208; 520
@@ -43,7 +29,21 @@ Echinococcus granulosus,Cestoda,M,E,"liver, lung",human,205
 Echinococcus multilocularis,Cestoda,M,E,"liver, lung",human,175
 Hymenolepis diminuta,Cestoda,M,E,"small intestine, intestine",human; rat; mouse,235; 74; 172
 Taenia asiatica,Cestoda,M,E,"small intestine, intestine",human,210
+Cryptosporidium muris,Apicomplexa,U,I,"stomach, intestine",human; rat; mouse,325; 155; 293
+Cryptosporidium parvum,Apicomplexa,U,I,"small intestine, intestine",human,195
+Plasmodium berghei,Apicomplexa,U,I,"skin, liver, blood, brain, spleen",rat; mouse,2052; 2386
+Plasmodium falciparum,Apicomplexa,U,I,"skin, liver, blood, brain, spleen",human,2794
+Plasmodium knowlesi,Apicomplexa,U,I,"skin, liver, blood",human,1917
+Plasmodium vivax,Apicomplexa,U,I,"skin, liver, blood",human,2500
+Plasmodium yoelii,Apicomplexa,U,I,"skin, liver, blood, spleen",rat; mouse,1996; 2497
+Toxoplasma gondii,Apicomplexa,U,I,"blood, brain, eye, heart, muscle, placenta, lymph node",human,444
+Leishmania braziliensis,Kinetoplastida,U,I,"skin, nose, mouth, macrophage, blood",human; mouse,769; 895
+Leishmania infantum,Kinetoplastida,U,I,"liver, spleen, bone marrow, lymph node, skin, blood, macrophage",human,376
+Leishmania major,Kinetoplastida,U,I,"skin, blood, macrophage",human,334
+Trypanosoma cruzi,Kinetoplastida,U,I,"skin, heart, colon, intestine, muscle, blood, eye",human,3509
 Trypanosoma brucei,Kinetoplastida,U,E,"skin, blood, brain, lymph node, spinal cord",human,60
 Giardia lamblia,Metamonada,U,E,"small intestine, intestine",human,265
 Trichomonas vaginalis,Metamonada,U,E,"vagina, urethra, uterine cervix, prostate, urinary tract",human,859
 Entamoeba histolytica,Amoebozoa,U,E,"colon, intestine, liver, brain, lung",human,565
+Trachipleistophora hominis,Microsporidia,U,I,"muscle, eye",human,1
+Vittaforma corneae,Microsporidia,U,I,eye,human,32

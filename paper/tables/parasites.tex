@@ -7,77 +7,78 @@
 \definecolor{parasiteMetamonada}{HTML}{56B4E9}
 \definecolor{parasiteAmoebozoa}{HTML}{7F7F7F}
 \definecolor{parasiteMicrosporidia}{HTML}{C9A227}
-\definecolor{parasiteintracellular}{HTML}{3D3D3D}
-\definecolor{parasiteextracellular}{HTML}{C7C7C7}
-\providecommand{\swatch}[1]{\textcolor{#1}{\rule{1.4mm}{1.4mm}}}
 \clearpage
 \begingroup
-\singlespacing\scriptsize
-\setlength{\LTcapwidth}{\textwidth}
-\rowcolors{2}{rowblue}{white}
-\begin{longtable}{@{}L{4.4cm}c L{7.85cm}L{1.9cm}L{1.3cm}@{}}
-\caption{Parasites included in OrthoHPI 2.0, ordered by niche in the host, then taxonomic group. U/M: unicellular or multicellular; tissues are those the parasite occupies in the host during its lifecycle; PPIs: predicted protein--protein interactions of that host--parasite pair over the whole confidence range, with one line per host for the parasites predicted against several. The squares before each species mark its taxonomic group and its niche (\swatch{parasiteintracellular}\,intracellular, \swatch{parasiteextracellular}\,extracellular), as in the figures: \swatch{parasiteNematoda}\,Nematoda, \swatch{parasiteTrematoda}\,Trematoda, \swatch{parasiteCestoda}\,Cestoda, \swatch{parasiteApicomplexa}\,Apicomplexa, \swatch{parasiteKinetoplastida}\,Kinetoplastida, \swatch{parasiteMetamonada}\,Metamonada, \swatch{parasiteAmoebozoa}\,Amoebozoa, \swatch{parasiteMicrosporidia}\,Microsporidia.}\label{tab:parasites}\\
+\begin{nolinenumbers}
+\singlespacing\scriptsize\noindent
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{3.9cm}ccL{8.55cm}L{1.0cm}L{1.0cm}}
 \toprule
-Species & U/M & Tissues & Hosts & PPIs\\
+Species & U/M & I/E & Tissues & Hosts & PPIs\\
 \midrule
-\endfirsthead
-\multicolumn{5}{@{}l}{\textit{Table~\ref{tab:parasites} continued}}\\
-\toprule
-Species & U/M & Tissues & Hosts & PPIs\\
-\midrule
-\endhead
-\midrule
-\multicolumn{5}{r@{}}{\textit{continued on next page}}\\
-\endfoot
+\rowcolor{parasiteNematoda!15}\multicolumn{6}{l}{\textcolor{parasiteNematoda}{\textbf{Nematoda}}}\\
+\textit{Trichinella britovi} & M & I & intestine, muscle, brain, heart, lung & human & 3{,}050\\
+\rowcolor{rowblue}\textit{Trichinella nativa} & M & I & intestine, muscle, brain, heart, lung & human & 2{,}364\\
+\textit{Trichinella nelsoni} & M & I & intestine, muscle, brain, heart, lung & human & 1{,}542\\
+\rowcolor{rowblue}\textit{Trichinella pseudospiralis} & M & I & intestine, muscle, brain, heart, lung & human\newline pig & 1{,}592\newline 1{,}138\\
+\textit{Trichinella spiralis} & M & I & intestine, brain, heart, muscle, lung & human\newline pig & 1{,}643\newline 1{,}209\\
+\rowcolor{rowblue}\textit{Ancylostoma ceylanicum} & M & E & skin, lung, small intestine, intestine & human & 1{,}143\\
+\textit{Angiostrongylus cantonensis} & M & E & lung, brain & rat\newline mouse & 554\newline 615\\
+\rowcolor{rowblue}\textit{Angiostrongylus costaricensis} & M & E & mesenteric artery, intestine, blood & rat\newline mouse & 208\newline 520\\
+\textit{Brugia malayi} & M & E & lymph vessel, lymph node, blood & human & 129\\
+\rowcolor{rowblue}\textit{Brugia timori} & M & E & lymph vessel, lymph node, blood & human & 398\\
+\textit{Dracunculus medinensis} & M & E & small intestine, intestine, skin & human & 628\\
+\rowcolor{rowblue}\textit{Enterobius vermicularis} & M & E & colon, intestine, skin & human & 684\\
+\textit{Loa loa} & M & E & skin, blood, eye & human & 349\\
+\rowcolor{rowblue}\textit{Necator americanus} & M & E & skin, lung, small intestine, intestine & human & 1{,}597\\
+\textit{Nippostrongylus brasiliensis} & M & E & skin, blood, lung, small intestine, intestine & rat\newline mouse & 901\newline 1{,}443\\
+\rowcolor{rowblue}\textit{Onchocerca volvulus} & M & E & skin, eye & human & 266\\
+\textit{Strongyloides stercoralis} & M & E & skin, lung, small intestine, intestine & human & 423\\
+\rowcolor{rowblue}\textit{Toxocara canis} & M & E & liver, heart, lung, brain, muscle, eye & human & 1{,}010\\
+\textit{Trichuris trichiura} & M & E & colon, intestine & human & 312\\
+\rowcolor{rowblue}\textit{Wuchereria bancrofti} & M & E & blood, lymph node, lymph vessel & human & 240\\
+\rowcolor{parasiteTrematoda!15}\multicolumn{6}{l}{\textcolor{parasiteTrematoda}{\textbf{Trematoda}}}\\
+\textit{Clonorchis sinensis} & M & E & liver, bile duct & human & 301\\
+\rowcolor{rowblue}\textit{Opisthorchis felineus} & M & E & liver, bile duct, small intestine, intestine & human & 620\\
+\textit{Opisthorchis viverrini} & M & E & liver, bile duct & human & 489\\
+\rowcolor{rowblue}\textit{Schistosoma haematobium} & M & E & skin, urinary bladder, rectum, intestine, liver, blood, lung & human & 384\\
+\textit{Schistosoma japonicum} & M & E & skin, liver, small intestine, intestine, lung, blood & human & 506\\
+\rowcolor{rowblue}\textit{Schistosoma mansoni} & M & E & skin, liver, intestine, spleen, lung, blood & human & 1{,}075\\
+\rowcolor{parasiteCestoda!15}\multicolumn{6}{l}{\textcolor{parasiteCestoda}{\textbf{Cestoda}}}\\
+\textit{Echinococcus granulosus} & M & E & liver, lung & human & 205\\
+\rowcolor{rowblue}\textit{Echinococcus multilocularis} & M & E & liver, lung & human & 175\\
+\textit{Hymenolepis diminuta} & M & E & small intestine, intestine & human\newline rat\newline mouse & 235\newline 74\newline 172\\
+\rowcolor{rowblue}\textit{Taenia asiatica} & M & E & small intestine, intestine & human & 210\\
+\rowcolor{parasiteApicomplexa!15}\multicolumn{6}{l}{\textcolor{parasiteApicomplexa}{\textbf{Apicomplexa}}}\\
+\textit{Cryptosporidium muris} & U & I & stomach, intestine & human\newline rat\newline mouse & 325\newline 155\newline 293\\
+\rowcolor{rowblue}\textit{Cryptosporidium parvum} & U & I & small intestine, intestine & human & 195\\
+\textit{Plasmodium berghei} & U & I & skin, liver, blood, brain, spleen & rat\newline mouse & 2{,}052\newline 2{,}386\\
+\rowcolor{rowblue}\textit{Plasmodium falciparum} & U & I & skin, liver, blood, brain, spleen & human & 2{,}794\\
+\textit{Plasmodium knowlesi} & U & I & skin, liver, blood & human & 1{,}917\\
+\rowcolor{rowblue}\textit{Plasmodium vivax} & U & I & skin, liver, blood & human & 2{,}500\\
+\textit{Plasmodium yoelii} & U & I & skin, liver, blood, spleen & rat\newline mouse & 1{,}996\newline 2{,}497\\
+\rowcolor{rowblue}\textit{Toxoplasma gondii} & U & I & blood, brain, eye, heart, muscle, placenta, lymph node & human & 444\\
+\rowcolor{parasiteKinetoplastida!15}\multicolumn{6}{l}{\textcolor{parasiteKinetoplastida}{\textbf{Kinetoplastida}}}\\
+\textit{Leishmania braziliensis} & U & I & skin, nose, mouth, macrophage, blood & human\newline mouse & 769\newline 895\\
+\rowcolor{rowblue}\textit{Leishmania infantum} & U & I & liver, spleen, bone marrow, lymph node, skin, blood, macrophage & human & 376\\
+\textit{Leishmania major} & U & I & skin, blood, macrophage & human & 334\\
+\rowcolor{rowblue}\textit{Trypanosoma cruzi} & U & I & skin, heart, colon, intestine, muscle, blood, eye & human & 3{,}509\\
+\textit{Trypanosoma brucei} & U & E & skin, blood, brain, lymph node, spinal cord & human & 60\\
+\rowcolor{parasiteMetamonada!15}\multicolumn{6}{l}{\textcolor{parasiteMetamonada}{\textbf{Metamonada}}}\\
+\textit{Giardia lamblia} & U & E & small intestine, intestine & human & 265\\
+\rowcolor{rowblue}\textit{Trichomonas vaginalis} & U & E & vagina, urethra, uterine cervix, prostate, urinary tract & human & 859\\
+\rowcolor{parasiteAmoebozoa!15}\multicolumn{6}{l}{\textcolor{parasiteAmoebozoa}{\textbf{Amoebozoa}}}\\
+\textit{Entamoeba histolytica} & U & E & colon, intestine, liver, brain, lung & human & 565\\
+\rowcolor{parasiteMicrosporidia!15}\multicolumn{6}{l}{\textcolor{parasiteMicrosporidia}{\textbf{Microsporidia}}}\\
+\textit{Trachipleistophora hominis} & U & I & muscle, eye & human & 1\\
+\rowcolor{rowblue}\textit{Vittaforma corneae} & U & I & eye & human & 32\\
 \bottomrule
-\endlastfoot
-\swatch{parasiteNematoda}\,\swatch{parasiteintracellular}\enspace\textit{Trichinella britovi} & M & intestine, muscle, brain, heart, lung & human & 3{,}050\\
-\swatch{parasiteNematoda}\,\swatch{parasiteintracellular}\enspace\textit{Trichinella nativa} & M & intestine, muscle, brain, heart, lung & human & 2{,}364\\
-\swatch{parasiteNematoda}\,\swatch{parasiteintracellular}\enspace\textit{Trichinella nelsoni} & M & intestine, muscle, brain, heart, lung & human & 1{,}542\\
-\swatch{parasiteNematoda}\,\swatch{parasiteintracellular}\enspace\textit{Trichinella pseudospiralis} & M & intestine, muscle, brain, heart, lung & human\newline pig & 1{,}592\newline 1{,}138\\
-\swatch{parasiteNematoda}\,\swatch{parasiteintracellular}\enspace\textit{Trichinella spiralis} & M & intestine, brain, heart, muscle, lung & human\newline pig & 1{,}643\newline 1{,}209\\
-\swatch{parasiteApicomplexa}\,\swatch{parasiteintracellular}\enspace\textit{Cryptosporidium muris} & U & stomach, intestine & human\newline rat\newline mouse & 325\newline 155\newline 293\\
-\swatch{parasiteApicomplexa}\,\swatch{parasiteintracellular}\enspace\textit{Cryptosporidium parvum} & U & small intestine, intestine & human & 195\\
-\swatch{parasiteApicomplexa}\,\swatch{parasiteintracellular}\enspace\textit{Plasmodium berghei} & U & skin, liver, blood, brain, spleen & rat\newline mouse & 2{,}052\newline 2{,}386\\
-\swatch{parasiteApicomplexa}\,\swatch{parasiteintracellular}\enspace\textit{Plasmodium falciparum} & U & skin, liver, blood, brain, spleen & human & 2{,}794\\
-\swatch{parasiteApicomplexa}\,\swatch{parasiteintracellular}\enspace\textit{Plasmodium knowlesi} & U & skin, liver, blood & human & 1{,}917\\
-\swatch{parasiteApicomplexa}\,\swatch{parasiteintracellular}\enspace\textit{Plasmodium vivax} & U & skin, liver, blood & human & 2{,}500\\
-\swatch{parasiteApicomplexa}\,\swatch{parasiteintracellular}\enspace\textit{Plasmodium yoelii} & U & skin, liver, blood, spleen & rat\newline mouse & 1{,}996\newline 2{,}497\\
-\swatch{parasiteApicomplexa}\,\swatch{parasiteintracellular}\enspace\textit{Toxoplasma gondii} & U & blood, brain, eye, heart, muscle, placenta, lymph node & human & 444\\
-\swatch{parasiteKinetoplastida}\,\swatch{parasiteintracellular}\enspace\textit{Leishmania braziliensis} & U & skin, nose, mouth, macrophage, blood & human\newline mouse & 769\newline 895\\
-\swatch{parasiteKinetoplastida}\,\swatch{parasiteintracellular}\enspace\textit{Leishmania infantum} & U & liver, spleen, bone marrow, lymph node, skin, blood, macrophage & human & 376\\
-\swatch{parasiteKinetoplastida}\,\swatch{parasiteintracellular}\enspace\textit{Leishmania major} & U & skin, blood, macrophage & human & 334\\
-\swatch{parasiteKinetoplastida}\,\swatch{parasiteintracellular}\enspace\textit{Trypanosoma cruzi} & U & skin, heart, colon, intestine, muscle, blood, eye & human & 3{,}509\\
-\swatch{parasiteMicrosporidia}\,\swatch{parasiteintracellular}\enspace\textit{Trachipleistophora hominis} & U & muscle, eye & human & 1\\
-\swatch{parasiteMicrosporidia}\,\swatch{parasiteintracellular}\enspace\textit{Vittaforma corneae} & U & eye & human & 32\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Ancylostoma ceylanicum} & M & skin, lung, small intestine, intestine & human & 1{,}143\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Angiostrongylus cantonensis} & M & lung, brain & rat\newline mouse & 554\newline 615\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Angiostrongylus costaricensis} & M & mesenteric artery, intestine, blood & rat\newline mouse & 208\newline 520\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Brugia malayi} & M & lymph vessel, lymph node, blood & human & 129\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Brugia timori} & M & lymph vessel, lymph node, blood & human & 398\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Dracunculus medinensis} & M & small intestine, intestine, skin & human & 628\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Enterobius vermicularis} & M & colon, intestine, skin & human & 684\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Loa loa} & M & skin, blood, eye & human & 349\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Necator americanus} & M & skin, lung, small intestine, intestine & human & 1{,}597\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Nippostrongylus brasiliensis} & M & skin, blood, lung, small intestine, intestine & rat\newline mouse & 901\newline 1{,}443\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Onchocerca volvulus} & M & skin, eye & human & 266\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Strongyloides stercoralis} & M & skin, lung, small intestine, intestine & human & 423\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Toxocara canis} & M & liver, heart, lung, brain, muscle, eye & human & 1{,}010\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Trichuris trichiura} & M & colon, intestine & human & 312\\
-\swatch{parasiteNematoda}\,\swatch{parasiteextracellular}\enspace\textit{Wuchereria bancrofti} & M & blood, lymph node, lymph vessel & human & 240\\
-\swatch{parasiteTrematoda}\,\swatch{parasiteextracellular}\enspace\textit{Clonorchis sinensis} & M & liver, bile duct & human & 301\\
-\swatch{parasiteTrematoda}\,\swatch{parasiteextracellular}\enspace\textit{Opisthorchis felineus} & M & liver, bile duct, small intestine, intestine & human & 620\\
-\swatch{parasiteTrematoda}\,\swatch{parasiteextracellular}\enspace\textit{Opisthorchis viverrini} & M & liver, bile duct & human & 489\\
-\swatch{parasiteTrematoda}\,\swatch{parasiteextracellular}\enspace\textit{Schistosoma haematobium} & M & skin, urinary bladder, rectum, intestine, liver, blood, lung & human & 384\\
-\swatch{parasiteTrematoda}\,\swatch{parasiteextracellular}\enspace\textit{Schistosoma japonicum} & M & skin, liver, small intestine, intestine, lung, blood & human & 506\\
-\swatch{parasiteTrematoda}\,\swatch{parasiteextracellular}\enspace\textit{Schistosoma mansoni} & M & skin, liver, intestine, spleen, lung, blood & human & 1{,}075\\
-\swatch{parasiteCestoda}\,\swatch{parasiteextracellular}\enspace\textit{Echinococcus granulosus} & M & liver, lung & human & 205\\
-\swatch{parasiteCestoda}\,\swatch{parasiteextracellular}\enspace\textit{Echinococcus multilocularis} & M & liver, lung & human & 175\\
-\swatch{parasiteCestoda}\,\swatch{parasiteextracellular}\enspace\textit{Hymenolepis diminuta} & M & small intestine, intestine & human\newline rat\newline mouse & 235\newline 74\newline 172\\
-\swatch{parasiteCestoda}\,\swatch{parasiteextracellular}\enspace\textit{Taenia asiatica} & M & small intestine, intestine & human & 210\\
-\swatch{parasiteKinetoplastida}\,\swatch{parasiteextracellular}\enspace\textit{Trypanosoma brucei} & U & skin, blood, brain, lymph node, spinal cord & human & 60\\
-\swatch{parasiteMetamonada}\,\swatch{parasiteextracellular}\enspace\textit{Giardia lamblia} & U & small intestine, intestine & human & 265\\
-\swatch{parasiteMetamonada}\,\swatch{parasiteextracellular}\enspace\textit{Trichomonas vaginalis} & U & vagina, urethra, uterine cervix, prostate, urinary tract & human & 859\\
-\swatch{parasiteAmoebozoa}\,\swatch{parasiteextracellular}\enspace\textit{Entamoeba histolytica} & U & colon, intestine, liver, brain, lung & human & 565\\
-\end{longtable}
+\end{tabular}
+\end{nolinenumbers}
 \endgroup
+\clearpage
+\noindent\begin{minipage}{\textwidth}
+\captionof{table}{(Previous page.) Parasites included in OrthoHPI 2.0, by taxonomic group, then niche in the host. Group names are coloured as in the figures. U/M: unicellular or multicellular; I/E: intracellular or extracellular; tissues are those the parasite occupies in the host during its lifecycle; PPIs: predicted protein--protein interactions of that host--parasite pair over the whole confidence range, with one line per host for the parasites predicted against several.}
+\label{tab:parasites}
+\end{minipage}
+\bigskip

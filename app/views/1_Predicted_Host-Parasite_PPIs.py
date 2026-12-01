@@ -19,6 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as pgo
 import structure_visualizer as strv
 import body_figure
+import section_nav
 from ppi_network import ppi_network
 
 df_select = None
@@ -169,18 +170,6 @@ def get_parasite_tissues(data_dir, parasite, host_taxids):
                                   pa.array(predictions['target'].unique(), pa.string())))
 
     return pd.merge(predictions, tissues.rename({'Gene': 'target'}, axis=1), on='target', how='left')
-
-
-@st.cache_data(show_spinner=False)
-def get_parasite_list(data_dir, host_taxids):
-    '''
-    Parasites with predictions against the selected host, so the parasite selector never
-    offers one that yields an empty network.
-    '''
-    predictions = load_predictions(data_dir)
-    predictions = predictions[predictions['taxid2'].isin(host_taxids)]
-
-    return predictions['taxid1_label'].sort_values().unique().tolist()
 
 
 @st.cache_data(show_spinner=False)
@@ -437,10 +426,20 @@ def download_name(parasite, filters, suffix):
     return f'{slug}_{suffix}'
 
 
-def generate_tissue_filters(df):
-    options = df['Tissue'].unique().tolist()
+def generate_tissue_filters(df, score):
+    '''
+    The tissues on offer, the one holding the most host proteins at the score first, and
+    how many each holds. A tissue the score empties stays on offer with none.
+    '''
+    tissues = df['Tissue'].dropna()
+    counts = (df[df['weight'] >= score].groupby('Tissue')['target_name'].nunique()
+                .reindex(tissues.unique(), fill_value=0))
 
-    return options
+    return counts.sort_index().sort_values(ascending=False, kind='stable')
+
+def protein_count_label(option, proteins):
+    '''A filter option with the number of host proteins it holds.'''
+    return f'{option} ({proteins} protein{"" if proteins == 1 else "s"})'
 
 def generate_cell_type_filters(df, score, expression):
     '''
@@ -622,14 +621,19 @@ def style_go_axes(fig):
     return fig
 
 
-def get_enrichment_dotplot(enrichment_df, top_n=GO_TOP_N):
+def get_enrichment_dotplot(enrichment_df, top_n=GO_TOP_N, selected_terms=None):
     '''
     The enriched processes as a ranked dot plot: the most significant terms, named on
     the axis, placed by odds ratio, sized by how many proteins of the network carry them
-    and shaded by significance.
+    and shaded by significance. The processes in `selected_terms` are ringed in the colour
+    they are highlighted in on the network, and added where they fall outside the top.
     '''
+    selected_terms = set(selected_terms or [])
     view = prepare_enrichment_view(enrichment_df)
-    view = view.nsmallest(top_n, 'fdr_bh').sort_values('odds_ratio_plot')
+    top = view.nsmallest(top_n, 'fdr_bh')
+    view = pd.concat([top, view[view['go_term'].isin(selected_terms)
+                                & ~view.index.isin(top.index)]])
+    view = view.sort_values('odds_ratio_plot')
     view['label'] = view['go_term'].map(wrap_term)
     view['odds_ratio_text'] = np.where(view['capped'], 'infinite (all proteins in the network)',
                                        view['odds_ratio_plot'].map('{:.1f}'.format))
@@ -638,7 +642,10 @@ def get_enrichment_dotplot(enrichment_df, top_n=GO_TOP_N):
                      color='significance', color_continuous_scale=GO_SEQUENTIAL,
                      size_max=26,
                      custom_data=['go_term', 'odds_ratio_text', 'n_proteins', 'fdr_bh'])
-    fig.update_traces(marker=dict(line=dict(color=NETWORK_BACKGROUND, width=1.5)),
+    chosen = view['go_term'].isin(selected_terms).tolist()
+    fig.update_traces(marker=dict(line=dict(
+                          color=[HIGHLIGHT_COLOR if c else NETWORK_BACKGROUND for c in chosen],
+                          width=[3 if c else 1.5 for c in chosen])),
                       hovertemplate='<b>%{customdata[0]}</b><br>'
                                     'Odds ratio: %{customdata[1]}<br>'
                                     'Proteins in the network: %{customdata[2]}<br>'
@@ -937,20 +944,6 @@ def fasta_header(protein, name, species, uniprot):
     return ' | '.join(parts)
 
 
-def network_fasta(G, df, sequences):
-    '''FASTA text of every protein drawn in the network, parasite proteins first.'''
-    records = []
-    for prefix, taxid_col in [('source', 'taxid1_label'), ('target', 'taxid2_label')]:
-        cols = [prefix, f'{prefix}_name', taxid_col, f'{prefix}_uniprot']
-        for protein, name, species, uniprot in df[cols].drop_duplicates(subset=prefix).values:
-            if protein in G and protein in sequences:
-                header = fasta_header(protein, name, species,
-                                      uniprot if pd.notna(uniprot) else None)
-                records.append((header, sequences[protein]))
-
-    return web_utils.to_fasta(records)
-
-
 def graphml_bytes(G):
     '''The network as GraphML, for its download button.'''
     out = io.BytesIO()
@@ -1046,138 +1039,107 @@ def show_structures_dialog(edge):
                                        on_click='ignore', key=f'fasta_{i}')
 
 
-st.caption('Investigate the predicted interaction network for a host-parasite pair.')
+# the sections on the left, with the filters that set all of them under them; the title
+# heads the column of figures
+nav = section_nav.SectionNav('network', [
+    ('Network of host-parasite PPIs', 'network'),
+    ('Cell types expressing the host proteins', 'cell-types'),
+    ('Table of host-parasite PPIs', 'table'),
+    ('Functional enrichment (GO)', 'enrichment')])
+with nav.body:
+    selected_host, selected_parasite = web_utils.require_selection(
+        'Host-parasite network', host=True, parasite=True, back=nav.back)
+selected_taxids = web_utils.host_taxids(config, selected_host)
 
+df_select = get_parasite_tissues(data_dir, selected_parasite, selected_taxids)
+df_select = web_utils.filter_tissues(config, df_select)
+# carried on the predictions so the filter, the table and the network read the same call
+surface_calls = get_surface_calls(data_dir, tuple(str(t) for t in selected_taxids))
+if not surface_calls.empty:
+    df_select = df_select.assign(
+        source_surface=df_select['source'].map(surface_calls['surface']),
+        target_surface=df_select['target'].map(surface_calls['surface']))
 
-with st.columns([1, 2], gap='large')[0]:
-    # the host carries over from whichever page it was last chosen on
-    selected_host, selected_taxids = web_utils.host_selector(
-        config, load_predictions(data_dir), 'Select a host')
+with nav.side:
+    score = web_utils.score_slider()
 
-    if selected_host == web_utils.NO_HOST:
-        selected_parasite = "<select>"
-    else:
-        # only parasites that infect the selected host
-        parasite_list = ['<select>'] + get_parasite_list(data_dir, selected_taxids)
-        # keyed by host so the browser redraws the field on a host switch instead of still
-        # showing a parasite the new host does not have; the parasite carries over if it does
-        widget_key = f'net_par_{selected_host}'
-        if widget_key not in st.session_state:
-            carried = st.session_state.get('net_par')
-            st.session_state[widget_key] = carried if carried in parasite_list else '<select>'
-        selected_parasite = st.selectbox('Select a parasite', parasite_list, key=widget_key)
-        st.session_state['net_par'] = selected_parasite
+    tissue_counts = generate_tissue_filters(df_select, score)
+    if len(tissue_counts) > 0:
+        tissues_options = list(tissue_counts.index)
+        # a click on the body figure is read here, on the run after it, before the
+        # filter is created
+        body_figure.apply_organ_click(config, selected_taxids, tissues_options,
+                                      TISSUE_FILTER_KEY)
+        selected_tissues = st.multiselect(
+            'Tissues', tissues_options,
+            format_func=lambda t: protein_count_label(t, tissue_counts[t]),
+            key=TISSUE_FILTER_KEY, placeholder='All tissues')
+        if len(selected_tissues) > 0:
+            df_select = df_select[df_select['Tissue'].isin(selected_tissues)]
 
-filter_col, network_col = st.columns([1, 2], gap='large')
+    # cell types are offered on their own; picking tissues first narrows what is offered
+    expression = web_utils.expression_slider('net_expression')
+    cell_type_counts = generate_cell_type_filters(df_select, score, expression)
+    if len(cell_type_counts) > 0:
+        # a cell type the new score or expression leaves empty drops out of the choice
+        if CELL_TYPE_FILTER_KEY in st.session_state:
+            st.session_state[CELL_TYPE_FILTER_KEY] = [
+                c for c in st.session_state[CELL_TYPE_FILTER_KEY]
+                if c in cell_type_counts.index]
 
-with filter_col:
-    if selected_parasite != "<select>":
-        df_select = get_parasite_tissues(data_dir, selected_parasite, selected_taxids)
-        df_select = web_utils.filter_tissues(config, df_select)
-        # carried on the predictions so the filter, the table and the network read the same
-        # call
-        surface_calls = get_surface_calls(data_dir, tuple(str(t) for t in selected_taxids))
-        if not surface_calls.empty:
-            df_select = df_select.assign(
-                source_surface=df_select['source'].map(surface_calls['surface']),
-                target_surface=df_select['target'].map(surface_calls['surface']))
-        st.header('Filters')
-        st.caption('These filters apply to the network, the cell-type chart and the table. '
-                   'Leave a filter empty to keep everything.')
-        score = web_utils.score_slider()
+        selected_cell_types = st.multiselect(
+            'Cell types', list(cell_type_counts.index),
+            format_func=lambda c: protein_count_label(c, cell_type_counts[c]),
+            key=CELL_TYPE_FILTER_KEY, placeholder='All cell types',
+            help='Available for human (HPA), mouse (Tabula Muris Senis) and pig '
+                 '(Pig Cell Atlas).')
+        if len(selected_cell_types) > 0:
+            expressed = web_utils.keep_expressed_cell_types(
+                df_select[df_select['Cell type'].notna()], expression)
+            df_select = expressed[expressed['Cell type'].isin(selected_cell_types)]
 
-        # the body figure sits above the tissue filter its organs set, but counts what the
-        # filters below leave, so it is drawn once they have run
-        body_slot = st.container()
+    surface_options = generate_surface_filters(
+        df_select, surface_calls,
+        web_utils.get_niches(config).get(selected_parasite, web_utils.UNKNOWN_NICHE),
+        selected_cell_types)
+    if len(surface_options) > 0:
+        # sized as the labels of the widgets around it
+        st.markdown('<p style="font-size: 0.875rem;">Host protein localization</p>',
+                    unsafe_allow_html=True,
+                    help='A protein predicted in several classes stays if any of '
+                         'them is ticked.')
+    # in a row that wraps when the column is too narrow for all of them
+    with st.container(horizontal=True, key='surface_filters'):
+        ticked = [c for c in surface_options
+                  if st.checkbox(c, key=SURFACE_FILTER_KEYS[c])]
+    # ticking every class leaves every host protein in, as ticking none does
+    selected_surface = ticked if 0 < len(ticked) < len(surface_options) else []
+    if selected_surface:
+        # read from the probabilities so a protein called for several answers to each
+        over = pd.concat([surface_calls[web_utils.DEEPLOC_SCORES[c]]
+                          > web_utils.DEEPLOC_CUTOFFS[c]
+                          for c in selected_surface], axis=1).any(axis=1)
+        df_select = df_select[df_select['target'].map(over).fillna(False)]
 
-        tissues_options = generate_tissue_filters(df_select)
-        if len(tissues_options) > 0:
-            # a click on the body figure is read here, on the run after it, before the
-            # filter is created
-            body_figure.apply_organ_click(config, selected_taxids, tissues_options,
-                                          TISSUE_FILTER_KEY)
-            selected_tissues = st.multiselect('Tissues', tissues_options,
-                                              key=TISSUE_FILTER_KEY)
-            if len(selected_tissues) > 0:
-                df_select = df_select[df_select['Tissue'].isin(selected_tissues)]
+annotations = web_utils.load_protein_annotations(data_dir)
+for host_taxid in selected_taxids:
+    host_df = df_select[df_select['taxid2'].astype(str) == host_taxid]
+    host_df = host_df.assign(
+        target_color=config['hosts'][int(host_taxid)]['color'])
+    G = generate_graph(host_df, score, annotations, surface_calls)
+    net = GraphNetwork(height=f'{NETWORK_HEIGHT}px', width="100%",
+                       bgcolor=NETWORK_BACKGROUND, font_color=LABEL_FONT_COLOR)
+    net.from_nx(G)
+    net.repulsion(node_distance=420, central_gravity=0.33,
+                  spring_length=110, spring_strength=0.10,
+                  damping=0.95)
+    style_network(net)
+    networks.append((host_taxid, config['hosts'][int(host_taxid)]['label'],
+                     host_df, G, net))
 
-        # cell types are offered on their own; picking tissues first narrows what is offered
-        expression = web_utils.expression_slider('net_expression')
-        cell_type_counts = generate_cell_type_filters(df_select, score, expression)
-        if len(cell_type_counts) > 0:
-            def cell_type_label(cell_type):
-                proteins = cell_type_counts[cell_type]
-
-                return f'{cell_type} ({proteins} protein{"" if proteins == 1 else "s"})'
-
-            # a cell type the new score or expression leaves empty drops out of the choice
-            if CELL_TYPE_FILTER_KEY in st.session_state:
-                st.session_state[CELL_TYPE_FILTER_KEY] = [
-                    c for c in st.session_state[CELL_TYPE_FILTER_KEY]
-                    if c in cell_type_counts.index]
-
-            selected_cell_types = st.multiselect(
-                'Cell types', list(cell_type_counts.index),
-                format_func=cell_type_label, key=CELL_TYPE_FILTER_KEY,
-                help='A cell type is offered with the number of host proteins expressed '
-                     'in it. Cell-type annotation is available for human (HPA), mouse '
-                     '(Tabula Muris Senis) and pig (Pig Cell Atlas); a host protein with no '
-                     'cell type is left out once a cell type is chosen.')
-            if len(selected_cell_types) > 0:
-                expressed = web_utils.keep_expressed_cell_types(
-                    df_select[df_select['Cell type'].notna()], expression)
-                df_select = expressed[expressed['Cell type'].isin(selected_cell_types)]
-
-        surface_options = generate_surface_filters(
-            df_select, surface_calls,
-            web_utils.get_niches(config).get(selected_parasite, web_utils.UNKNOWN_NICHE),
-            selected_cell_types)
-        if len(surface_options) > 0:
-            # sized as the labels of the widgets around it
-            st.markdown('<p style="font-size: 0.875rem;">Host protein localization</p>',
-                        unsafe_allow_html=True,
-                        help='Localization of the host protein as predicted by DeepLoc 2. '
-                             'A protein predicted in several classes stays if any of them '
-                             'is ticked.')
-        # in a row that wraps when the column is too narrow for all of them
-        with st.container(horizontal=True, key='surface_filters'):
-            ticked = [c for c in surface_options
-                      if st.checkbox(c, key=SURFACE_FILTER_KEYS[c])]
-        # ticking every class leaves every host protein in, as ticking none does
-        selected_surface = ticked if 0 < len(ticked) < len(surface_options) else []
-        if selected_surface:
-            # read from the probabilities so a protein called for several answers to each
-            over = pd.concat([surface_calls[web_utils.DEEPLOC_SCORES[c]]
-                              > web_utils.DEEPLOC_CUTOFFS[c]
-                              for c in selected_surface], axis=1).any(axis=1)
-            df_select = df_select[df_select['target'].map(over).fillna(False)]
-
-        annotations = web_utils.load_protein_annotations(data_dir)
-        for host_taxid in selected_taxids:
-            host_df = df_select[df_select['taxid2'].astype(str) == host_taxid]
-            host_df = host_df.assign(
-                target_color=config['hosts'][int(host_taxid)]['color'])
-            G = generate_graph(host_df, score, annotations, surface_calls)
-            net = GraphNetwork(height=f'{NETWORK_HEIGHT}px', width="100%",
-                          bgcolor=NETWORK_BACKGROUND, font_color=LABEL_FONT_COLOR)
-            net.from_nx(G)
-            net.repulsion(node_distance=420, central_gravity=0.33,
-                          spring_length=110, spring_strength=0.10,
-                          damping=0.95)
-            style_network(net)
-            networks.append((host_taxid, config['hosts'][int(host_taxid)]['label'],
-                             host_df, G, net))
-        
-        
-        
 # resolved after the column that draws the filters, read by every section below
 page_filters = active_filters(score, selected_tissues, expression, selected_cell_types,
-                              selected_surface) if df_select is not None else []
-
-if df_select is not None:
-    with body_slot:
-        body_figure.show_body_figure(config, data_dir, df_select[df_select['weight'] >= score],
-                                     selected_taxids, selected_tissues, clickable=True)
+                              selected_surface)
 
 
 def network_legend(parasite_label, parasite_color, host_label, host_color):
@@ -1234,7 +1196,7 @@ def render_network_panel(host_taxid, host_label, host_df, G, net):
             if interaction is not None:
                 show_structures_dialog(interaction)
         with st.container():
-            c1, c2, c3, c4 = st.columns(4)
+            c1, c2, c3 = st.columns(3)
 
             with c1:
                 st.download_button(
@@ -1260,211 +1222,224 @@ def render_network_panel(host_taxid, host_label, host_df, G, net):
                                             f'{host_taxid}_network.json'),
                     mime='text/plain',
                 )
-            with c4:
+
+
+with nav.body:
+    nav.subheader('Network of host-parasite PPIs', 'network')
+    # right above the network and the organs it describes
+    show_active_filters(page_filters)
+    network_column, organs_column = st.columns([2, 1], gap='medium')
+    with network_column:
+        if networks:
+            st.caption('Nodes are proteins, coloured by organism and sized by centrality in the '
+                       'network. Edge width is the confidence score. Click an edge for the '
+                       'AlphaFold model and sequence of the proteins.')
+            for network in networks:
+                render_network_panel(*network)
+    # beside the network, the organs it reaches: a click on one sets the tissue filter on
+    # the left
+    with organs_column:
+        st.markdown('##### Interactions per tissue',
+                    help='Predicted interactions whose host protein is expressed in each '
+                         'organ, after the filters on the left. An interaction is counted in '
+                         'all of the organs in which the host protein is expressed.')
+        body_figure.show_body_figure(config, data_dir, df_select[df_select['weight'] >= score],
+                                     selected_taxids, selected_tissues, clickable=True,
+                                     front_only=True)
+
+
+    with st.container():
+        if df_select is not None:
+            marks, blocks = cell_type_marks(df_select, score, expression)
+            if marks is not None:
+                nav.subheader(
+                    'Cell types expressing the host proteins', 'cell-types',
+                    help='A host protein counts towards a cell type when it is expressed there, '
+                         f'{web_utils.expression_phrase(expression)}, and an interaction '
+                         'is counted in every cell type where its host protein is expressed, '
+                         'so the bars overlap and are not a partition of the network. The '
+                         'cell types are grouped into the tissues the parasite infects, and a '
+                         'cell type is written under its block alone, since the same kind of '
+                         'cell is annotated separately in each tissue. Cell-type annotation is '
+                         'available for human (HPA), mouse (Tabula Muris Senis) and pig (Pig '
+                         'Cell Atlas).')
+                show_active_filters(page_filters)
+                st.caption('How many interactions involve host proteins expressed in each cell '
+                           'type of the infected tissues.')
+                st.plotly_chart(generate_cell_type_bars(marks, blocks), width='stretch')
+
+    with st.container():
+        if df_select is not None:
+            nav.subheader("Table of host-parasite PPIs", 'table')
+            show_active_filters(page_filters)
+            table = generate_interactions_table(df_select, score,
+                                                web_utils.load_protein_annotations(data_dir),
+                                                expression)
+            search = st.text_input(
+                "Search the table",
+                key='table_search',
+                placeholder="Protein name, identifier, tissue ...",
+                icon=':material/search:', label_visibility='collapsed', width=340)
+            table = search_table(table, search)
+            if search.strip() and table.empty:
+                st.info(f"No interaction holds '{search}'.")
+            st.dataframe(table, width='stretch', height=TABLE_HEIGHT, hide_index=True)
+            st.download_button(
+                label="Download Network Table",
+                data=utils.convert_df(name_the_selection(table, selected_parasite,
+                                                         selected_host)),
+                file_name=download_name(selected_parasite, page_filters, 'network_table.tsv'),
+                mime='text/csv',
+            )
+
+    with st.container():
+        if df_select is not None:
+            nav.subheader(
+                "Functional enrichment of the network (GO biological processes)", 'enrichment',
+                label='Functional enrichment (GO)',
+                help='Biological processes over-represented among the host proteins and '
+                     'among the parasite proteins, each side tested on its own. '
+                     'A side is tested against the proteins of its own species the '
+                     'pipeline had to work with -- the ones its filters passed, the host '
+                     'proteins on expression and localisation and the parasite proteins on '
+                     'being secreted -- and not against the whole proteome, which would '
+                     'return those filters themselves as a result. The two sides are tested '
+                     'apart: they are annotated to a different depth and were selected on '
+                     "different grounds. One-sided Fisher's exact test, corrected across "
+                     'terms with Benjamini-Hochberg; a process is tested when the background '
+                     'gives it at least 11 proteins, no more than a quarter of them, and at '
+                     'least two are in the network.')
+            st.caption('Biological processes over-represented among the host proteins and '
+                       'among the parasite proteins of the network.')
+            # run once asked for, and asked for again whenever the network changes, with the
+            # host, the parasite or any filter: the test is the slow part of the page
+            run_for = (selected_parasite, tuple(selected_taxids), tuple(page_filters))
+            if (st.session_state.get('net_enrichment_for') != run_for
+                    and st.button('Run enrichment analysis')):
+                st.session_state['net_enrichment_for'] = run_for
+                st.rerun()
+            if st.session_state.get('net_enrichment_for') == run_for:
+                show_active_filters(page_filters)
+                # the sides are tested one at a time and carried together with the side on each row
+                enrichment = pd.concat([get_enrichment(df_select[df_select['weight'] >= score],
+                                                       data_dir, s,
+                                                       web_utils.get_config_file()).assign(side=s)
+                                        for s in SIDES], ignore_index=True)
+                if not enrichment.empty:
+                    fdr = st.radio('False discovery rate', (0.01, 0.05, 0.1), index=1,
+                                   horizontal=True)
+                    # only the grid and the file it hands out are renamed for reading
+                    enrichment_view = enrichment[enrichment['fdr_bh'] <= fdr]
+                    column_names = {'side': SIDE_COLUMN} | ENRICHMENT_COLUMN_NAMES
+                    enrichment_table = enrichment_view[list(column_names)].rename(columns=column_names)
+                    by_side = enrichment_view['side'].value_counts()
+                    per_side = ', '.join(f'{by_side.get(s, 0)} among the {s.lower()}' for s in SIDES)
+                    # the figures come first on the page but are drawn once the table below
+                    # them has said which rows are selected
+                    figures_slot = st.container()
+                    if not enrichment_view.empty:
+                        st.subheader("Highlight a biological process in the network")
+                        st.caption(f'{len(enrichment_table)} processes pass an FDR of {fdr} '
+                                   f'({per_side}). Select rows to colour their proteins in the '
+                                   'network below.')
+                        grid = st.dataframe(enrichment_table, width='stretch', height=TABLE_HEIGHT,
+                                            hide_index=True, on_select='rerun',
+                                            selection_mode='multi-row', key='enrichment_table')
+                        # a selection made before the FDR shortened the table can point past
+                        # its end
+                        selected_rows = enrichment_table.iloc[[r for r in grid.selection.rows
+                                                               if r < len(enrichment_table)]]
+                else:
+                    st.subheader("No GO terms were found enriched")
+
+    if enrichment_view is not None:
+        with figures_slot:
+            if enrichment_view.empty:
+                st.info(f"No biological process passes an FDR of {fdr}. Loosen the correction "
+                        "above to see the processes that are enriched less strongly.")
+            else:
+                if selected_rows is not None and len(selected_rows) > 0:
+                    selected_terms = selected_rows[GO_TERM_COLUMN].values.tolist()
+
+                st.subheader(
+                    "Enriched biological processes",
+                    help='The ranked view shows the '
+                         f'{GO_TOP_N} most significantly over-represented processes, positioned by '
+                         'odds ratio, sized by the number of proteins annotated to each and shaded '
+                         'by significance. The volcano shows every process tested, with those '
+                         'passing the selected FDR highlighted. The hierarchy nests each process '
+                         'within the closest enriched process above it in the Gene Ontology; click '
+                         'a block to zoom in. Processes selected in the table below are ringed '
+                         'in pink in the ranked view and the volcano.')
+                st.caption('The enriched processes ranked, among every process tested, and nested '
+                           'in the Gene Ontology.')
+                # one tab per side, the figures of that side inside it
+                for s, side_tab in zip(SIDES, st.tabs([f'{s} ({by_side.get(s, 0)})' for s in SIDES])):
+                    with side_tab:
+                        tested = enrichment[enrichment['side'] == s]
+                        passing = enrichment_view[enrichment_view['side'] == s]
+                        # the processes of this side picked in the table, which are marked
+                        # rather than filtered on
+                        picked_terms = (passing[picked(passing, selected_rows)]['go_term'].tolist()
+                                        if len(selected_terms) > 0 else [])
+                        if tested.empty:
+                            st.caption(f'No process could be tested among the {s.lower()}.')
+                            continue
+                        ranked_tab, volcano_tab, tree_tab = st.tabs(
+                            ["Ranked processes", "All tested processes", "Hierarchy"])
+                        with ranked_tab:
+                            if passing.empty:
+                                st.caption(f'No process passes an FDR of {fdr} among the {s.lower()}.')
+                            else:
+                                st.plotly_chart(get_enrichment_dotplot(
+                                                    passing, selected_terms=picked_terms),
+                                                width='stretch', key=f'dotplot_{s}')
+                        with volcano_tab:
+                            st.plotly_chart(get_enrichment_volcano(tested, fdr, picked_terms),
+                                            width='stretch', key=f'volcano_{s}')
+                        with tree_tab:
+                            part = enrichment_view[enrichment_view['side'] == s]
+                            if part.empty:
+                                st.caption(f'No process passes an FDR of {fdr} among the {s.lower()}.')
+                            else:
+                                st.plotly_chart(get_enrichment_summary(part,
+                                                                       load_ontology_parents(data_dir)),
+                                                width='stretch', key=f'treemap_{s}')
+
+        # under the table it is chosen from
+        if len(selected_terms) > 0:
+            if enrichment is not None:
+                highlighted_nodes = enrichment[picked(enrichment, selected_rows)]['nodes'].values
+                highlighted_nodes = utils.merge_list_of_lists([i.split(',') for i in highlighted_nodes])
+                highlight_color = {i: HIGHLIGHT_COLOR for i in highlighted_nodes}
+                G = generate_graph(df_select, score,
+                                   web_utils.load_protein_annotations(data_dir),
+                                   surface_calls)
+                nx.set_node_attributes(G, MUTED_COLOR, 'color')
+                nx.set_node_attributes(G, highlight_color, 'color')
+                net = GraphNetwork(height="450px", width="100%",
+                              bgcolor=NETWORK_BACKGROUND, font_color=LABEL_FONT_COLOR)
+                net.from_nx(G)
+                G = None
+                style_network(net)
+                html_data = net.generate_html()
+                nodes, edges = net.get_network_data()[:2]
+                st.subheader("Nodes annotated to the selected biological processes")
+                st.caption('The network with the proteins annotated to the biological '
+                           'processes selected in the table in pink and the remainder in grey.')
+                ppi_network(nodes=nodes, edges=edges, options=network_options(net),
+                            height=500, clickable=False,
+                            key=f'enrichment_network_{selected_parasite}')
+                net = None
                 st.download_button(
-                    label="Download Sequences as FASTA",
-                    data=functools.partial(network_fasta, G, host_df,
-                                           web_utils.load_protein_sequences(data_dir)),
-                    file_name=download_name(selected_parasite, page_filters,
-                                            f'{host_taxid}_network.fasta'),
-                    mime='text/plain',
+                    label="Download Network as Html",
+                    data=html_data,
+                    file_name=f'{selected_parasite}_enrichment_network.html',
+                    mime='text/html',
                 )
 
+nav.finish()
 
-with network_col:
-    if networks:
-        st.header('Network of host-parasite PPIs')
-        st.caption('Nodes are proteins, coloured by organism and sized by centrality in the '
-                   'network. Edge width is the confidence score. Click an edge for the AlphaFold model and '
-                   'sequence of the proteins.')
-        # right above the network it describes
-        show_active_filters(page_filters)
-        for network in networks:
-            render_network_panel(*network)
-
-
-with st.container():
-    if df_select is not None:
-        marks, blocks = cell_type_marks(df_select, score, expression)
-        if marks is not None:
-            st.header(
-                'Cell types expressing the host proteins',
-                help='A host protein counts towards a cell type when it is expressed there, '
-                     f'{web_utils.expression_phrase(expression)}, and an interaction '
-                     'is counted in every cell type where its host protein is expressed, '
-                     'so the bars overlap and are not a partition of the network. The '
-                     'cell types are grouped into the tissues the parasite infects, and a '
-                     'cell type is written under its block alone, since the same kind of '
-                     'cell is annotated separately in each tissue. Cell-type annotation is '
-                     'available for human (HPA), mouse (Tabula Muris Senis) and pig (Pig '
-                     'Cell Atlas).')
-            show_active_filters(page_filters)
-            st.caption('How many interactions involve host proteins expressed in each cell '
-                       'type of the infected tissues.')
-            st.plotly_chart(generate_cell_type_bars(marks, blocks), width='stretch')
-
-with st.container():
-    if df_select is not None:
-        st.header("Table of host-parasite PPIs",
-                  help='One row per predicted interaction, with the tissues the host protein '
-                       'is expressed in, the number of cell types it is expressed in '
-                       f'({web_utils.expression_phrase(expression)}) and its DeepLoc class.')
-        show_active_filters(page_filters)
-        table = generate_interactions_table(df_select, score,
-                                            web_utils.load_protein_annotations(data_dir),
-                                            expression)
-        search = st.text_input(
-            "Search the table",
-            key='table_search',
-            placeholder="Protein name, identifier, tissue ...",
-            help="Keeps the rows holding the text typed, looked for in any column.")
-        table = search_table(table, search)
-        if search.strip() and table.empty:
-            st.info(f"No interaction holds '{search}'.")
-        st.dataframe(table, width='stretch', height=TABLE_HEIGHT, hide_index=True)
-        st.download_button(
-            label="Download Network Table",
-            data=utils.convert_df(name_the_selection(table, selected_parasite,
-                                                     selected_host)),
-            file_name=download_name(selected_parasite, page_filters, 'network_table.tsv'),
-            mime='text/csv',
-        )
-
-with st.container():
-    if df_select is not None:
-        st.header(
-            "Functional enrichment of the network (GO biological processes)",
-            help='Biological processes over-represented among the host proteins and '
-                 'among the parasite proteins, each side tested on its own. '
-                 'A side is tested against the proteins of its own species the '
-                 'pipeline had to work with -- the ones its filters passed, the host '
-                 'proteins on expression and localisation and the parasite proteins on '
-                 'being secreted -- and not against the whole proteome, which would '
-                 'return those filters themselves as a result. The two sides are tested '
-                 'apart: they are annotated to a different depth and were selected on '
-                 "different grounds. One-sided Fisher's exact test, corrected across "
-                 'terms with Benjamini-Hochberg; a process is tested when the background '
-                 'gives it at least 11 proteins, no more than a quarter of them, and at '
-                 'least two are in the network.')
-        st.caption('Biological processes over-represented among the host proteins and '
-                   'among the parasite proteins of the network.')
-        # run once asked for, then kept through the filters until the parasite or host
-        # changes: each new network reads the GO annotations of its species
-        run_for = (selected_parasite, tuple(selected_taxids))
-        if (st.session_state.get('net_enrichment_for') != run_for
-                and st.button('Run the enrichment analysis')):
-            st.session_state['net_enrichment_for'] = run_for
-            st.rerun()
-        if st.session_state.get('net_enrichment_for') == run_for:
-            show_active_filters(page_filters)
-            # the sides are tested one at a time and carried together with the side on each row
-            enrichment = pd.concat([get_enrichment(df_select[df_select['weight'] >= score],
-                                                   data_dir, s,
-                                                   web_utils.get_config_file()).assign(side=s)
-                                    for s in SIDES], ignore_index=True)
-            if not enrichment.empty:
-                fdr = st.radio('False discovery rate', (0.01, 0.05, 0.1), index=1,
-                               horizontal=True,
-                               help='The Benjamini-Hochberg corrected significance a process '
-                                    'has to reach to be counted as enriched.')
-                # only the grid and the file it hands out are renamed for reading
-                enrichment_view = enrichment[enrichment['fdr_bh'] <= fdr]
-                column_names = {'side': SIDE_COLUMN} | ENRICHMENT_COLUMN_NAMES
-                enrichment_table = enrichment_view[list(column_names)].rename(columns=column_names)
-                by_side = enrichment_view['side'].value_counts()
-                per_side = ', '.join(f'{by_side.get(s, 0)} among the {s.lower()}' for s in SIDES)
-                st.caption(f'{len(enrichment_table)} processes pass an FDR of {fdr} ({per_side}). '
-                           'Select rows to highlight GO terms in the network.')
-                grid = st.dataframe(enrichment_table, width='stretch', height=TABLE_HEIGHT,
-                                    hide_index=True, on_select='rerun',
-                                    selection_mode='multi-row', key='enrichment_table')
-                # a selection made before the FDR shortened the table can point past its end
-                selected_rows = enrichment_table.iloc[[r for r in grid.selection.rows
-                                                       if r < len(enrichment_table)]]
-            else:
-                st.subheader("No GO terms were found enriched")
-
-with st.container():
-    if enrichment_view is not None and enrichment_view.empty:
-        st.info(f"No biological process passes an FDR of {fdr}. Loosen the correction above "
-                "to see the processes that are enriched less strongly.")
-    elif enrichment_view is not None:
-        enrichment_viz = enrichment_view
-        if selected_rows is not None and len(selected_rows) > 0:
-            selected_terms = selected_rows[GO_TERM_COLUMN].values.tolist()
-            enrichment_viz = enrichment_viz[picked(enrichment_viz, selected_rows)]
-
-        st.subheader(
-            "Enriched biological processes",
-            help='The ranked view shows the '
-                 f'{GO_TOP_N} most significantly over-represented processes, positioned by '
-                 'odds ratio, sized by the number of proteins annotated to each and shaded '
-                 'by significance. The volcano shows every process tested, with those '
-                 'passing the selected FDR highlighted. The hierarchy nests each process '
-                 'within the closest enriched process above it in the Gene Ontology; click '
-                 'a block to zoom in. Select rows in the table above to restrict the '
-                 'figures.')
-        st.caption('The enriched processes ranked, among every process tested, and nested '
-                   'in the Gene Ontology.')
-        # one tab per side, the figures of that side inside it
-        for s, side_tab in zip(SIDES, st.tabs([f'{s} ({by_side.get(s, 0)})' for s in SIDES])):
-            with side_tab:
-                tested = enrichment[enrichment['side'] == s]
-                passing = enrichment_viz[enrichment_viz['side'] == s]
-                if tested.empty:
-                    st.caption(f'No process could be tested among the {s.lower()}.')
-                    continue
-                ranked_tab, volcano_tab, tree_tab = st.tabs(
-                    ["Ranked processes", "All tested processes", "Hierarchy"])
-                with ranked_tab:
-                    if passing.empty:
-                        st.caption(f'No process passes an FDR of {fdr} among the {s.lower()}.')
-                    else:
-                        st.plotly_chart(get_enrichment_dotplot(passing), width='stretch',
-                                        key=f'dotplot_{s}')
-                with volcano_tab:
-                    picked_terms = passing['go_term'].tolist() if selected_terms else []
-                    st.plotly_chart(get_enrichment_volcano(tested, fdr, picked_terms),
-                                    width='stretch', key=f'volcano_{s}')
-                with tree_tab:
-                    part = enrichment_view[enrichment_view['side'] == s]
-                    if part.empty:
-                        st.caption(f'No process passes an FDR of {fdr} among the {s.lower()}.')
-                    else:
-                        st.plotly_chart(get_enrichment_summary(part,
-                                                               load_ontology_parents(data_dir)),
-                                        width='stretch', key=f'treemap_{s}')
-
-        with st.container():
-            if len(selected_terms) > 0:
-                if enrichment is not None:
-                    highlighted_nodes = enrichment[picked(enrichment, selected_rows)]['nodes'].values
-                    highlighted_nodes = utils.merge_list_of_lists([i.split(',') for i in highlighted_nodes])
-                    highlight_color = {i: HIGHLIGHT_COLOR for i in highlighted_nodes}
-                    G = generate_graph(df_select, score,
-                                       web_utils.load_protein_annotations(data_dir),
-                                       surface_calls)
-                    nx.set_node_attributes(G, MUTED_COLOR, 'color')
-                    nx.set_node_attributes(G, highlight_color, 'color')
-                    net = GraphNetwork(height="450px", width="100%",
-                                  bgcolor=NETWORK_BACKGROUND, font_color=LABEL_FONT_COLOR)
-                    net.from_nx(G)
-                    G = None
-                    style_network(net)
-                    html_data = net.generate_html()
-                    net = None
-                    st.subheader("Nodes annotated to the selected biological processes")
-                    st.caption('The network with the proteins annotated to the biological '
-                               'processes selected above in pink and the remainder in grey.')
-                    st.iframe(html_data, height=500)
-                    st.download_button(
-                        label="Download Network as Html",
-                        data=html_data,
-                        file_name=f'{selected_parasite}_enrichment_network.html',
-                        mime='text/html',
-                    )
-
-st.markdown("---")
 st.markdown("---")
 
 # Footer

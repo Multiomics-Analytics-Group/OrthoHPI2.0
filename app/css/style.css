@@ -26,7 +26,7 @@ footer {
 
 /* the menu sits in the bar above, so the page needs no more room under it than that */
 div[data-testid="stMainBlockContainer"] {
-    padding-top: 4.5rem;
+    padding-top: 4.25rem;
 }
 
 /* the bar across the top, in the dark blue of the title, holding the logo and the menu */
@@ -56,4 +56,113 @@ header[data-testid="stHeader"] [data-testid="stTopNavLink"][aria-current="page"]
 header[data-testid="stHeader"] [data-testid="stTopNavLink"][aria-current="page"] p,
 header[data-testid="stHeader"] [data-testid="stTopNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {
     color: #ffffff;
+}
+
+/* an analysis on the start page that needs organisms not yet picked */
+[class*="st-key-card_locked_"] {
+    opacity: 0.45;
+}
+
+/* the selection line between the analyses and the overview takes no more room than a line */
+.st-key-selection_line {
+    min-height: 2rem;
+}
+
+/* the section list of a long page stays in view while the figures beside it scroll */
+/* streamlit wraps the container in a box of its own height, so the box is what sticks */
+[data-testid="stLayoutWrapper"]:has(> .st-key-section_nav) {
+    position: sticky;
+    top: 5rem;
+    align-self: flex-start;
+    /* as tall as the window, and a column of filters taller than that scrolls on its own */
+    height: calc(100vh - 7rem);
+    overflow-y: auto;
+}
+
+/* the list at the top of the column and the controls at its foot; streamlit wraps each
+   container in a box of its own, which is what is pushed down */
+.st-key-section_nav {
+    min-height: 100%;
+}
+
+[data-testid="stLayoutWrapper"]:has(> .st-key-section_controls) {
+    margin-top: auto;
+    padding-top: 1.5rem;
+}
+
+/* the way back and the title of an analysis page, packed together at the top of it */
+.st-key-page_header h2 {
+    padding: 0;
+}
+
+.st-key-page_header [data-testid="stButton"] button {
+    min-height: 0;
+    padding: 0;
+}
+
+/* the top menu holds About alone, at the right end of the bar; the other pages are reached
+   from the start page */
+header[data-testid="stHeader"] div:has(> div > div > [data-testid="stTopNavLinkContainer"]) {
+    flex: 1;
+    justify-content: flex-end;
+}
+
+header[data-testid="stHeader"] div:has(> div > [data-testid="stTopNavLinkContainer"] > a:not([href$="/About"])) {
+    display: none;
+}
+
+/* streamlit hangs a caption 16px below its box, which at the foot of the column would
+   overflow it into a scrollbar */
+.st-key-section_controls [data-testid="stCaptionContainer"] {
+    margin-bottom: 0;
+}
+
+/* room for the min and max a slider writes under itself, when it is the last control */
+.st-key-section_controls {
+    padding-bottom: 0.75rem;
+}
+
+/* the way back sits above the section list, apart from it */
+.st-key-section_back {
+    margin-bottom: 1rem;
+}
+
+.st-key-section_back [data-testid="stButton"] button {
+    min-height: 0;
+    padding: 0;
+}
+
+/* the dropdowns and text boxes drawn as the cards are, white with a thin border, rather than in the
+   theme's widget fill; picked options of a multiselect are pale chips like the host pills */
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+[data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stTextInput"] [data-baseweb="input"] {
+    background-color: #ffffff;
+    border: 1px solid #d5dbe5;
+}
+
+[data-testid="stTextInput"] [data-baseweb="input"] > div,
+[data-testid="stTextInput"] input {
+    background-color: #ffffff;
+}
+
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div:focus-within,
+[data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within,
+[data-testid="stTextInput"] [data-baseweb="input"]:focus-within {
+    border-color: #110b7a;
+}
+
+[data-testid="stMultiSelect"] span[data-baseweb="tag"] {
+    background-color: #e6ebf5;
+    color: #110b7a;
+}
+
+[data-testid="stMultiSelect"] span[data-baseweb="tag"] svg {
+    fill: #110b7a;
+}
+
+/* a long pick scrolls inside the box instead of stretching the column */
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div > div:first-child {
+    max-height: 7.5rem;
+    overflow-y: auto;
 }

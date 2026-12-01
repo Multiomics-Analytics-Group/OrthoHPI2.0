@@ -98,7 +98,15 @@ export default function(component) {
     chips.forEach((c) => c.classList.toggle('sel', c.dataset.host === data.host));
     items.forEach((li) => {
         li.classList.toggle('sel', li.dataset.parasite === data.parasite);
-        li.classList.toggle('off', !!data.host && !hostsOf(li).includes(data.host));
+        const off = !!data.host && !hostsOf(li).includes(data.host);
+        li.classList.toggle('off', off);
+        if (off && !li.classList.contains('na')) {
+            const picked = chips.find((c) => c.dataset.host === data.host);
+            li.title = `Not predicted for ${picked.dataset.name}. Available for: `
+                + li.dataset.names.split('SEP').join(', ');
+        } else if (!li.classList.contains('na')) {
+            li.removeAttribute('title');
+        }
     });
 
     const clear = () => {
@@ -159,7 +167,8 @@ def dots(host_ids, hosts, infected):
 
 def host_card(host, count):
     common, latin = split_label(host['label'])
-    return (f'<div class="hp-host" data-host="{attr(host["label"])}" style="--c: {host["color"]}">'
+    return (f'<div class="hp-host" data-host="{attr(host["label"])}" data-name="{attr(common)}" '
+            f'style="--c: {host["color"]}">'
             f'<span class="hp-dot"></span><b>{html.escape(common)}</b>'
             f'<i>{html.escape(latin)}</i><span title="parasites">{count}</span></div>')
 
@@ -169,8 +178,10 @@ def parasite_item(name, infected, host_ids, hosts):
     One parasite of a group box; one without predictions is listed but cannot be picked.
     '''
     labels = SEP.join(hosts[h]['label'] for h in host_ids if h in infected)
+    names = SEP.join(split_label(hosts[h]['label'])[0] for h in host_ids if h in infected)
     na = '' if infected else ' class="na" title="No predicted interactions"'
-    return (f'<li data-parasite="{attr(name)}" data-hosts="{attr(labels)}"{na}>'
+    return (f'<li data-parasite="{attr(name)}" data-hosts="{attr(labels)}" '
+            f'data-names="{attr(names)}"{na}>'
             f'{dots(host_ids, hosts, infected)}<i>{html.escape(name)}</i></li>')
 
 

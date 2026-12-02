@@ -63,17 +63,15 @@ def stack_legends(fig, blocks, ncol=4, left=0.1, bottom=0.02):
     leave under its axes.
     '''
     height = fig.get_figheight()
-    line = 1.1 * FONT / 72
     y = bottom
     for block in reversed(blocks):
         title, handles = block[:2]
         columns = min(block[2] if len(block) > 2 else ncol, len(handles))
-        rows = -(-len(handles) // columns)
         # matplotlib fills a legend column by column; transpose so it reads by rows
         handles = [h for c in range(columns) for h in handles[c::columns]]
-        fig.legend(handles=handles, title=title, loc='lower left', ncol=columns,
-                   frameon=False, handlelength=0.9, columnspacing=1.2, alignment='left',
-                   bbox_to_anchor=(left, y / height), title_fontsize=FONT)
-        y += (rows + 1) * line + 0.12
+        legend = fig.legend(handles=handles, title=title, loc='lower left', ncol=columns,
+                            frameon=False, handlelength=0.9, columnspacing=1.2, alignment='left',
+                            bbox_to_anchor=(left, y / height), title_fontsize=FONT)
+        y += legend.get_window_extent(fig.canvas.get_renderer()).height / fig.dpi + 0.05
 
     return y

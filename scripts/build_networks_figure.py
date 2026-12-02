@@ -78,7 +78,8 @@ def count(config, data_dir):
 
 def draw(config, table, output_stem):
     """Two columns on a shared row grid: the host with the most parasites on the left,
-    the others stacked on the right, so every row is the same height."""
+    the others stacked on the right with the legends under them, so every row is the
+    same height."""
     figure_style.apply()
     taxon_colors = config['parasite_groups']
     hosts = list(dict.fromkeys(table['host']))
@@ -87,9 +88,9 @@ def draw(config, table, output_stem):
     others = [h for h in hosts if h != first]
     gap = 2
     n_rows = max(sizes[first], sum(sizes[h] for h in others) + gap * (len(others) - 1))
-    # the legends take this much under the axes; the rows shrink only when a page would
+    # room under the axes for the axis label; the rows shrink only when a page would
     # not hold them at the shared row height
-    foot = 1.8
+    foot = 0.55
     row = min(figure_style.ROW, (figure_style.MAX_HEIGHT - foot - 0.35) / n_rows)
     fig = plt.figure(figsize=(figure_style.WIDTH, row * n_rows + foot + 0.35))
     grid = fig.add_gridspec(n_rows, 2, wspace=1.45,
@@ -132,8 +133,10 @@ def draw(config, table, output_stem):
     for host in (first, others[-1]):
         axes[host].set_xlabel('Predicted interactions')
 
-    figure_style.stack_legends(fig, left=0.19, blocks=[
-        ('Host-protein location', [Patch(color=PLACE_COLORS[p], label=PLACE_LABELS[p]) for p in PLACES], 3),
+    # the legends in the free space of the right column, flush with its strips
+    right = axes[others[0]].get_position()
+    figure_style.stack_legends(fig, left=right.x0 - 0.8 * right.width, ncol=2, bottom=foot, blocks=[
+        ('Host-protein location', [Patch(color=PLACE_COLORS[p], label=PLACE_LABELS[p]) for p in PLACES]),
         ('Taxonomic group', [Patch(color=c, label=g) for g, c in taxon_colors.items()
                              if g in set(table['group'])]),
         ('Niche', [Patch(color=c, label=niche) for niche, c in NICHE_COLORS.items()])])

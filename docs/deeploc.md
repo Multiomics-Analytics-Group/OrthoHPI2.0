@@ -85,9 +85,9 @@ DeepLoc calls a class with a strict `>`, and both filters match that.
 
 Where they live:
 
-- Hosts: `DEEPLOC_CUTOFFS` in `pipeline/main.py`, applied per niche by
-  `filters.apply_deeploc_filter` — `DEEPLOC_NICHE_CLASSES` says which classes
-  each niche of `config.yml` reaches. Extracellular parasites get Extracellular
+- Hosts: `DEEPLOC_CUTOFFS` in `pipeline/main.py`, applied per lifestyle by
+  `filters.apply_deeploc_filter` — `DEEPLOC_LIFESTYLE_CLASSES` says which classes
+  each lifestyle of `config.yml` reaches. Extracellular parasites get Extracellular
   and Cell membrane; intracellular ones get Cytoplasm (`0.47612305`) and Nucleus
   (`0.50136719`) as well, their effectors reaching the cytosol and the nucleus
   whether the parasite lies free there or exports across a parasitophorous

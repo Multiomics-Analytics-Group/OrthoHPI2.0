@@ -1,9 +1,9 @@
 '''
-Which host orthologous groups the parasites of one host share across niches. A group is
+Which host orthologous groups the parasites of one host share across lifestyles. A group is
 reached by a parasite when any of its proteins is predicted to interact with any protein
-of the group, and is shared when at least --min-share of the parasites of each niche reach
-it, so that the niche with more parasites does not decide the selection. Beside the counts
-per niche, the figure that says whether the convergence is real: how many distinct parasite
+of the group, and is shared when at least --min-share of the parasites of each lifestyle reach
+it, so that the lifestyle with more parasites does not decide the selection. Beside the counts
+per lifestyle, the figure that says whether the convergence is real: how many distinct parasite
 orthologous groups reach the group (one means a single conserved parasite protein
 transferred many times).
 Writes paper/tables/shared_ogs.csv (every group reached by two or more parasites, with
@@ -33,7 +33,7 @@ import utils
 from scripts import figure_style
 
 HELMINTHS = {'Nematoda', 'Trematoda', 'Cestoda'}
-NICHE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
+LIFESTYLE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
 DOT_COLOR = '#2a62ab'
 # group labels wrap onto lines of at most this many characters, which the longest
 # family name fits on
@@ -45,7 +45,7 @@ STRIP = 0.085
 # the parasite proteins behind a cell, one hue from light to dark on a log scale
 CELL_SCALE = ['#c6dbef', '#92c4de', '#4a98c9', '#1764ab', '#08306b']
 CELL_CAP = 20
-# how a niche that cannot reach a group is drawn, and the rows a block's title takes
+# how a lifestyle that cannot reach a group is drawn, and the rows a block's title takes
 UNREACHABLE = {'facecolor': '#f0f0f0', 'edgecolor': '#c4c4c4', 'hatch': '////', 'linewidth': 0}
 BLOCK_GAP = 1.4
 # the localisation band left of the cells, in parasite columns, and its colours, those of
@@ -133,14 +133,14 @@ def count_ogs(config, predictions, host):
     edges = predictions[predictions['taxid2'] == str(host)].copy()
     edges['taxon'] = edges['taxid1'].map(lambda t: parasites[int(t)]['group'])
     edges['clade'] = edges['taxon'].map(lambda g: 'helminth' if g in HELMINTHS else 'protozoan')
-    edges['niche'] = edges['taxid1'].map(lambda t: parasites[int(t)]['niche'])
+    edges['lifestyle'] = edges['taxid1'].map(lambda t: parasites[int(t)]['lifestyle'])
 
     ogs = edges.groupby('group2').agg(
         parasites=('taxid1', 'nunique'),
         helminths=('taxid1', lambda t: t[edges.loc[t.index, 'clade'] == 'helminth'].nunique()),
         protozoa=('taxid1', lambda t: t[edges.loc[t.index, 'clade'] == 'protozoan'].nunique()),
-        intracellular=('taxid1', lambda t: t[edges.loc[t.index, 'niche'] == 'intracellular'].nunique()),
-        extracellular=('taxid1', lambda t: t[edges.loc[t.index, 'niche'] == 'extracellular'].nunique()),
+        intracellular=('taxid1', lambda t: t[edges.loc[t.index, 'lifestyle'] == 'intracellular'].nunique()),
+        extracellular=('taxid1', lambda t: t[edges.loc[t.index, 'lifestyle'] == 'extracellular'].nunique()),
         parasite_groups=('group1', 'nunique'),
         host_proteins=('target', 'nunique'),
         interactions=('target', 'size'),
@@ -194,8 +194,8 @@ def count_genus_ogs(config, edges):
 
 
 def shared_ogs(ogs, edges, share):
-    '''The groups reached by at least `share` of the parasites of each niche.'''
-    sizes = edges.groupby('niche')['taxid1'].nunique()
+    '''The groups reached by at least `share` of the parasites of each lifestyle.'''
+    sizes = edges.groupby('lifestyle')['taxid1'].nunique()
 
     return ogs[(ogs['intracellular'] >= share * sizes['intracellular'])
                & (ogs['extracellular'] >= share * sizes['extracellular'])]
@@ -214,7 +214,7 @@ def draw(config, ogs, edges, output_stem, row=HEATMAP_ROW, blocks=(), unreachabl
          localisation=None):
     '''
     The heatmap, with rows of `row` inches. `blocks` is [(title, rows in it)], in the order of
-    `ogs`, to title groups of rows; `unreachable` is {group: niches}, to hatch those cells;
+    `ogs`, to title groups of rows; `unreachable` is {group: lifestyles}, to hatch those cells;
     `localisation` is {group: class}, the DeepLoc class of the members reached, drawn as a
     band left of the cells.
     '''
@@ -224,7 +224,7 @@ def draw(config, ogs, edges, output_stem, row=HEATMAP_ROW, blocks=(), unreachabl
     taxon_order = list(config['parasite_groups'])
     taxon_colors = config['parasite_groups']
     columns = sorted(set(edges['taxid1']),
-                     key=lambda t: (list(NICHE_COLORS).index(parasites[int(t)]['niche']),
+                     key=lambda t: (list(LIFESTYLE_COLORS).index(parasites[int(t)]['lifestyle']),
                                     taxon_order.index(parasites[int(t)]['group']),
                                     parasites[int(t)]['label']))
     col_of = {t: i for i, t in enumerate(columns)}
@@ -252,9 +252,9 @@ def draw(config, ogs, edges, output_stem, row=HEATMAP_ROW, blocks=(), unreachabl
                 continue
             ax.add_patch(Rectangle((x - 0.5, y - 0.5), 1, 1, edgecolor='white', linewidth=0.5,
                                    facecolor=cmap(norm(min(n, CELL_CAP)))))
-    for group, niches in (unreachable or {}).items():
-        for niche in niches:
-            own = [x for t, x in col_of.items() if parasites[int(t)]['niche'] == niche]
+    for group, lifestyles in (unreachable or {}).items():
+        for lifestyle in lifestyles:
+            own = [x for t, x in col_of.items() if parasites[int(t)]['lifestyle'] == lifestyle]
             ax.add_patch(Rectangle((min(own) - 0.5, row_of[group] - 0.5), len(own), 1, **UNREACHABLE))
     # the localisation band, left of the cells
     if localisation:
@@ -282,14 +282,14 @@ def draw(config, ogs, edges, output_stem, row=HEATMAP_ROW, blocks=(), unreachabl
     for title, y in titles:
         ax.text(-0.9 - (LOC_GAP + LOC_WIDTH if localisation else 0), y, title, ha='right', va='center', fontweight='bold', clip_on=False)
 
-    # two strips over the columns: taxonomic group, then niche
+    # two strips over the columns: taxonomic group, then lifestyle
     strip = STRIP / row
     for i, t in enumerate(columns):
         p = parasites[int(t)]
         ax.add_patch(Rectangle((i - 0.5, -0.55 - strip), 1, strip * 0.8,
                                color=taxon_colors[p['group']], linewidth=0, clip_on=False))
         ax.add_patch(Rectangle((i - 0.5, -0.55 - 2 * strip), 1, strip * 0.8,
-                               color=NICHE_COLORS[p['niche']], linewidth=0, clip_on=False))
+                               color=LIFESTYLE_COLORS[p['lifestyle']], linewidth=0, clip_on=False))
     ax.tick_params(axis='x', pad=4 + 2 * STRIP * 72)
 
     # the margin column: the parasite groups, whose header stands like the parasite names
@@ -302,16 +302,16 @@ def draw(config, ogs, edges, output_stem, row=HEATMAP_ROW, blocks=(), unreachabl
 
     groups = [Patch(color=color, label=group) for group, color in taxon_colors.items()
               if any(parasites[int(t)]['group'] == group for t in columns)]
-    niches = [Patch(color=color, label=niche) for niche, color in NICHE_COLORS.items()]
+    lifestyles = [Patch(color=color, label=lifestyle) for lifestyle, color in LIFESTYLE_COLORS.items()]
     shown = [c for c in LOC_COLORS if c in set(localisation.values())] if localisation else []
     places = ([('Localisation of the members reached (DeepLoc)',
                 [Patch(color=LOC_COLORS[c], label=c) for c in shown], len(shown))] if localisation else [])
     legends = figure_style.stack_legends(fig, left=0.01, blocks=[
-        ('Taxonomic group', groups), *places, ('Niche', niches)])
+        ('Taxonomic group', groups), *places, ('Lifestyle', lifestyles)])
     height = fig.get_figheight()
     if unreachable:
         fig.legend(handles=[Patch(label='No group member in its pool', **UNREACHABLE)],
-                   title='Not reachable by this niche', loc='lower left', frameon=False, handlelength=0.9,
+                   title='Not reachable by this lifestyle', loc='lower left', frameon=False, handlelength=0.9,
                    alignment='left', bbox_to_anchor=(0.33, 0.02 / height),
                    title_fontsize=figure_style.FONT)
     # room above the cells for the strips and the parasite names standing on them
@@ -338,7 +338,7 @@ if __name__ == '__main__':
     parser.add_argument('--data-dir', default='data')
     parser.add_argument('--host', type=int, default=9606, help='host taxid (default: human)')
     parser.add_argument('--min-share', type=float, default=0.5,
-                        help='groups reached by a smaller share of the parasites of either niche stay out of the figure')
+                        help='groups reached by a smaller share of the parasites of either lifestyle stay out of the figure')
     parser.add_argument('--table', default='paper/tables/shared_ogs.csv')
     parser.add_argument('--genus-table', default='paper/tables/shared_ogs_genus.csv',
                         help='the groups each genus reaches on its own')
@@ -352,7 +352,7 @@ if __name__ == '__main__':
     ogs.to_csv(args.table, index=False)
     shared = shared_ogs(ogs, edges, args.min_share)
     print(f"Wrote {args.table}: {len(ogs)} host orthologous groups reached by two or more parasites, "
-          f"{len(shared)} by at least {args.min_share:.0%} of each niche")
+          f"{len(shared)} by at least {args.min_share:.0%} of each lifestyle")
     genus_ogs = count_genus_ogs(config, edges)
     genus_ogs.to_csv(args.genus_table, index=False)
     counts = genus_ogs.groupby('genus').size()

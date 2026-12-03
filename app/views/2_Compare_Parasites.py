@@ -147,7 +147,7 @@ def slant_overhang(names, font, width):
 
 
 @st.cache_data(show_spinner=False)
-def generate_tissue_dots(per_tissue, groups, group_order, niches, palette, column):
+def generate_tissue_dots(per_tissue, groups, group_order, lifestyles, palette, column):
     '''
     A dot wherever a parasite is predicted to interact with a host protein expressed in
     a tissue it infects, sized by how many such interactions there are.
@@ -155,8 +155,8 @@ def generate_tissue_dots(per_tissue, groups, group_order, niches, palette, colum
     dots = per_tissue.copy()
     dots['group'] = dots['taxid1_label'].map(lambda p: groups.get(p, UNKNOWN_GROUP))
     dots['parasite'] = dots['taxid1_label'].map(lambda p: f'{p[0]}. {p.split(" ")[1]}')
-    dots['niche'] = dots['taxid1_label'].map(niches).fillna(web_utils.UNKNOWN_NICHE)
-    order = parasite_order(dots['taxid1_label'].unique(), groups, group_order, niches,
+    dots['lifestyle'] = dots['taxid1_label'].map(lifestyles).fillna(web_utils.UNKNOWN_LIFESTYLE)
+    order = parasite_order(dots['taxid1_label'].unique(), groups, group_order, lifestyles,
                            ORDER_BY_GROUP)
     parasites = [f'{p[0]}. {p.split(" ")[1]}' for p in order]
     reach = dots.groupby('Tissue').agg(parasites=('taxid1_label', 'nunique'),
@@ -184,12 +184,12 @@ def generate_tissue_dots(per_tissue, groups, group_order, niches, palette, colum
             hovertemplate='%{customdata[0]}<br>%{customdata[1]}<br>predicted interactions: '
                           '%{customdata[2]}<extra></extra>'))
 
-    groups_shown, niches_shown = add_parasite_strips(figure, dots, parasites, palette)
+    groups_shown, lifestyles_shown = add_parasite_strips(figure, dots, parasites, palette)
     font = max(SMALLEST_LABEL, min(11, round(size / 1.1)))
     # the slanted names of the last columns run past the plot, so the right margin holds them
     right = slant_overhang(parasites, font, plot_room(tissues, column))
     height = max(420, 19 * len(tissues) + 240)
-    room = add_dot_legend(figure, groups_shown, [], niches_shown, palette,
+    room = add_dot_legend(figure, groups_shown, [], lifestyles_shown, palette,
                           plot_room(tissues, column) - right, height)
 
     figure.update_layout(height=height, plot_bgcolor='white',
@@ -275,27 +275,27 @@ def get_tissue_expressed_predictions(data_dir, config, host_taxids, score=MIN_SC
 # what the matrix axes and dot plot columns can be ordered on; the order decides which
 # blocks are visible
 ORDER_BY_GROUP = 'taxonomic group'
-ORDER_BY_NICHE = 'intracellular / extracellular'
+ORDER_BY_LIFESTYLE = 'intracellular / extracellular'
 
 
-def parasite_order(labels, groups, group_order, niches, order_by):
+def parasite_order(labels, groups, group_order, lifestyles, order_by):
     '''
     The parasites in the order the figures put them on their axes: the chosen annotation
     first, so its values are contiguous, then the other one, then the name.
     '''
     def rank(parasite):
         clade = group_order.get(groups.get(parasite), len(group_order))
-        niche = web_utils.NICHE_ORDER.index(niches[parasite]) \
-            if niches.get(parasite) in web_utils.NICHE_ORDER else len(web_utils.NICHE_ORDER)
+        lifestyle = web_utils.LIFESTYLE_ORDER.index(lifestyles[parasite]) \
+            if lifestyles.get(parasite) in web_utils.LIFESTYLE_ORDER else len(web_utils.LIFESTYLE_ORDER)
 
-        return (niche, clade, parasite) if order_by == ORDER_BY_NICHE else (clade, niche,
+        return (lifestyle, clade, parasite) if order_by == ORDER_BY_LIFESTYLE else (clade, lifestyle,
                                                                            parasite)
 
     return sorted(labels, key=rank)
 
 
 @st.cache_data(show_spinner=False)
-def get_shared_interactor_similarity(df_pred, groups, group_order, niches, order_by):
+def get_shared_interactor_similarity(df_pred, groups, group_order, lifestyles, order_by):
     '''
     How alike the host interactors of each pair of parasites are, as the Jaccard
     similarity of the two sets: the host proteins both parasites reach, over the host
@@ -303,7 +303,7 @@ def get_shared_interactor_similarity(df_pred, groups, group_order, niches, order
     '''
     targets = {g: set(df['target']) for g, df in df_pred.groupby('taxid1_label')}
     targets = {g: t for g, t in targets.items() if t}
-    labels = parasite_order(targets, groups, group_order, niches, order_by)
+    labels = parasite_order(targets, groups, group_order, lifestyles, order_by)
     if len(labels) < 3:
         return None
 
@@ -319,7 +319,7 @@ def get_shared_interactor_similarity(df_pred, groups, group_order, niches, order
     return (pd.DataFrame(similarity, index=labels, columns=labels),
             pd.DataFrame(shared, index=labels, columns=labels),
             [groups.get(g, UNKNOWN_GROUP) for g in labels],
-            [niches.get(g, web_utils.UNKNOWN_NICHE) for g in labels])
+            [lifestyles.get(g, web_utils.UNKNOWN_LIFESTYLE) for g in labels])
 
 
 # characters a line of a host protein name on the dot matrix is wrapped at
@@ -448,7 +448,7 @@ def summarise_og_localisations(members, localisations):
 
 
 @st.cache_data(show_spinner=False)
-def get_top_shared_ogs(df_pred, groups, group_order, niches, order_by,
+def get_top_shared_ogs(df_pred, groups, group_order, lifestyles, order_by,
                        annotations=None, localisations=None, top=SHARED_OGS):
     '''
     The host orthologous groups the most parasites are predicted to interact with. A
@@ -488,9 +488,9 @@ def get_top_shared_ogs(df_pred, groups, group_order, niches, order_by,
         dots = dots.join(surface, on='group2')
         dots['surface'] = dots['surface'].fillna(NO_LOCALISATION)
         dots['band'] = dots['band'].fillna(NO_LOCALISATION)
-    order = parasite_order(dots['taxid1_label'].unique(), groups, group_order, niches,
+    order = parasite_order(dots['taxid1_label'].unique(), groups, group_order, lifestyles,
                            order_by)
-    dots['niche'] = dots['taxid1_label'].map(niches).fillna(web_utils.UNKNOWN_NICHE)
+    dots['lifestyle'] = dots['taxid1_label'].map(lifestyles).fillna(web_utils.UNKNOWN_LIFESTYLE)
 
     return (dots, [labels[og] for og in ogs],
             [f'{p[0]}. {p.split(" ")[1]}' for p in order], len(ranked))
@@ -527,24 +527,24 @@ def get_shared_protein_table(df_pred, annotations=None, localisations=None):
 
 
 def add_parasite_strips(figure, dots, parasites, palette):
-    '''The taxonomic group and the niche of each parasite, as two bands above its column.'''
+    '''The taxonomic group and the lifestyle of each parasite, as two bands above its column.'''
     clade_of = dict(zip(dots['parasite'], dots['group']))
-    niche_of = dict(zip(dots['parasite'], dots['niche']))
+    lifestyle_of = dict(zip(dots['parasite'], dots['lifestyle']))
     clades = [clade_of.get(p, UNKNOWN_GROUP) for p in parasites]
-    niches = [niche_of.get(p, web_utils.UNKNOWN_NICHE) for p in parasites]
+    lifestyles = [lifestyle_of.get(p, web_utils.UNKNOWN_LIFESTYLE) for p in parasites]
     groups_shown = [g for g in list(palette) + [UNKNOWN_GROUP] if g in set(clades)]
-    niches_shown = [n for n in web_utils.NICHE_ORDER + [web_utils.UNKNOWN_NICHE]
-                    if n in set(niches)]
+    lifestyles_shown = [n for n in web_utils.LIFESTYLE_ORDER + [web_utils.UNKNOWN_LIFESTYLE]
+                    if n in set(lifestyles)]
 
-    # the group a cell clear of the first row and the niche outside it
+    # the group a cell clear of the first row and the lifestyle outside it
     for offset, (values, colors) in enumerate(
             [(clades, {g: palette.get(g, UNKNOWN_COLOR) for g in groups_shown}),
-             (niches, {n: web_utils.NICHE_COLORS[n] for n in niches_shown})]):
+             (lifestyles, {n: web_utils.LIFESTYLE_COLORS[n] for n in lifestyles_shown})]):
         scale, codes = similarity_heatmap.flat_colour_scale(values, colors)
         figure.add_trace(go.Heatmap(z=[codes], x=list(range(len(parasites))),
                                     y0=-1.4 - offset, dy=1, text=[values], xgap=1, **scale))
 
-    return groups_shown, niches_shown
+    return groups_shown, lifestyles_shown
 
 
 def strip_width(parasites, rows, height, room):
@@ -575,7 +575,7 @@ def add_localisation_strip(figure, dots, proteins, ys, width):
     return shown
 
 
-def add_dot_legend(figure, groups, localisations, niches, palette, width, height):
+def add_dot_legend(figure, groups, localisations, lifestyles, palette, width, height):
     '''
     Names the two strips the dot plot carries no legend for, and lays the three keys of
     the figure out under it as three legends of their own.
@@ -589,7 +589,7 @@ def add_dot_legend(figure, groups, localisations, niches, palette, width, height
                            marker=dict(symbol='circle', size=10, color=color),
                            hoverinfo='skip', showlegend=True)
     for name, color, legend in ([(c, LOCALISATION_COLORS[c], 'legend2') for c in localisations]
-                                + [(n, web_utils.NICHE_COLORS[n], 'legend3') for n in niches]):
+                                + [(n, web_utils.LIFESTYLE_COLORS[n], 'legend3') for n in lifestyles]):
         figure.add_scatter(x=[None], y=[None], mode='markers', name=name, legend=legend,
                            marker=dict(symbol='square', size=10, color=color),
                            hoverinfo='skip', showlegend=True)
@@ -604,7 +604,7 @@ def add_dot_legend(figure, groups, localisations, niches, palette, width, height
     keys = [(legend, title, names, pixels(names))
             for legend, title, names in [('legend', 'taxonomic group', groups),
                                          ('legend2', 'DeepLoc', localisations),
-                                         ('legend3', web_utils.NICHE_TITLE, niches)]
+                                         ('legend3', web_utils.LIFESTYLE_TITLE, lifestyles)]
             if names]
     room = sum(taken for *_, taken in keys) + LEGEND_PAD
 
@@ -658,7 +658,7 @@ def generate_shared_og_dots(dots, proteins, parasites, palette, column):
             customdata=rows[hover_columns].to_numpy(),
             hovertemplate='<br>'.join(hover_lines) + '<extra></extra>'))
 
-    groups_shown, niches = add_parasite_strips(figure, dots, parasites, palette)
+    groups_shown, lifestyles = add_parasite_strips(figure, dots, parasites, palette)
     font = max(SMALLEST_LABEL, min(11, round(size / 1.1)))
     # the slanted names of the last columns run past the plot, so the right margin holds them
     right = slant_overhang(parasites, font, plot_room(proteins, column))
@@ -668,7 +668,7 @@ def generate_shared_og_dots(dots, proteins, parasites, palette, column):
     band = strip_width(len(parasites), ys[-1] + 1, height, room) if localised else 0
     localisations = (add_localisation_strip(figure, dots, proteins, ys, band) if localised
                      else [])
-    legends = add_dot_legend(figure, groups_shown, localisations, niches, palette, room,
+    legends = add_dot_legend(figure, groups_shown, localisations, lifestyles, palette, room,
                              height)
 
     figure.update_layout(height=height, plot_bgcolor='white',
@@ -711,26 +711,26 @@ def go_dot_area(n_proteins):
 
 
 @st.cache_resource(show_spinner=False, max_entries=8)
-def get_go_background(data_dir, host_taxids, niche):
+def get_go_background(data_dir, host_taxids, lifestyle):
     '''
-    The GO background of a niche, with what the enrichment reads from it worked out; the
+    The GO background of a lifestyle, with what the enrichment reads from it worked out; the
     same at every threshold, and only ever read.
     '''
-    go_df = web_utils.go_background(data_dir, host_taxids, niche, descriptions=False)
+    go_df = web_utils.go_background(data_dir, host_taxids, lifestyle, descriptions=False)
 
     return go_df, utils.prepare_go_background(go_df, web_utils.load_go_names(data_dir))
 
 
 @st.cache_data(show_spinner=False)
-def get_parasite_enrichments(df_pred, data_dir, host_taxids, niches):
+def get_parasite_enrichments(df_pred, data_dir, host_taxids, lifestyles):
     '''
     The biological processes over-represented among the host proteins of each parasite,
-    each tested against the host proteins of that parasite's niche, as the network page
+    each tested against the host proteins of that parasite's lifestyle, as the network page
     tests one.
     '''
     enrichments = []
     for parasite, rows in df_pred.groupby('taxid1_label'):
-        go_df, background = get_go_background(data_dir, host_taxids, niches.get(parasite))
+        go_df, background = get_go_background(data_dir, host_taxids, lifestyles.get(parasite))
         enrichment = utils.calculate_enrichment(set(rows['target']), go_df,
                                                 background=background)
         if not enrichment.empty:
@@ -744,13 +744,13 @@ def get_parasite_enrichments(df_pred, data_dir, host_taxids, niches):
 
 
 @st.cache_resource(show_spinner=False, max_entries=8)
-def get_go_members(data_dir, host_taxids, niches):
-    '''The host proteins of each process over these niches' backgrounds; only ever read.'''
-    return utils.go_term_members([get_go_background(data_dir, host_taxids, niche)[0]
-                                  for niche in niches])
+def get_go_members(data_dir, host_taxids, lifestyles):
+    '''The host proteins of each process over these lifestyles' backgrounds; only ever read.'''
+    return utils.go_term_members([get_go_background(data_dir, host_taxids, lifestyle)[0]
+                                  for lifestyle in lifestyles])
 
 
-def select_go_rows(enriched, rows, data_dir, host_taxids, niches):
+def select_go_rows(enriched, rows, data_dir, host_taxids, lifestyles):
     '''
     The distinct processes the dot matrix shows: the union of each parasite's most
     significant ones, picked and clustered as in the paper's figure, or the ones enriched
@@ -758,7 +758,7 @@ def select_go_rows(enriched, rows, data_dir, host_taxids, niches):
     '''
     shown = enriched['parasite'].unique()
     members = get_go_members(data_dir, host_taxids,
-                             tuple(sorted({niches.get(p) for p in shown}, key=str)))
+                             tuple(sorted({lifestyles.get(p) for p in shown}, key=str)))
     if rows == GO_ROWS_STRONGEST:
         taxids = {p['label']: taxid for taxid, p in config['parasites'].items()}
         strongest = utils.pick_distinct_terms(enriched.assign(taxid=enriched['parasite'].map(taxids)),
@@ -778,7 +778,7 @@ def short_parasite(label):
 
 
 @st.cache_data(show_spinner=False)
-def generate_go_dots(enriched, terms, parasites, groups, niches, palette, width):
+def generate_go_dots(enriched, terms, parasites, groups, lifestyles, palette, width):
     '''
     A dot wherever a process is enriched among the host proteins of a parasite, sized by
     the number of them annotated to it and shaded by its odds ratio, the parasites in the
@@ -820,14 +820,14 @@ def generate_go_dots(enriched, terms, parasites, groups, niches, palette, width)
 
     strips = pd.DataFrame({'parasite': columns,
                            'group': [groups.get(p, UNKNOWN_GROUP) for p in parasites],
-                           'niche': [niches.get(p, web_utils.UNKNOWN_NICHE)
+                           'lifestyle': [lifestyles.get(p, web_utils.UNKNOWN_LIFESTYLE)
                                      for p in parasites]})
-    groups_shown, niches_shown = add_parasite_strips(figure, strips, columns, palette)
+    groups_shown, lifestyles_shown = add_parasite_strips(figure, strips, columns, palette)
     font = max(SMALLEST_LABEL, min(11, round(size / 1.1)))
     # the slanted names of the last columns run past the plot, so the right margin holds them
     right = slant_overhang(columns, font, plot_room(labels, width))
     height = max(420, DOT_ROW * len(terms) + DOT_CHROME)
-    legends = add_dot_legend(figure, groups_shown, [], niches_shown, palette,
+    legends = add_dot_legend(figure, groups_shown, [], lifestyles_shown, palette,
                              plot_room(labels, width) - right, height)
 
     figure.update_layout(height=height, plot_bgcolor='white',
@@ -877,7 +877,7 @@ selected_taxids = web_utils.host_taxids(config, selected_host)
 parasite_groups = {p['label']: p.get('group', UNKNOWN_GROUP)
                    for p in config['parasites'].values()}
 group_order = {g: i for i, g in enumerate(config.get('parasite_groups', {}))}
-niches = web_utils.get_niches(config)
+lifestyles = web_utils.get_lifestyles(config)
 
 # the matrix keeps its cells square, so it needs the column width; drawn for
 # DEFAULT_PAGE_WIDTH until the browser answers
@@ -886,12 +886,12 @@ with nav.side:
     score = web_utils.score_slider()
     # the order decides which blocks the figures show: contiguous values make a square
     # against the diagonal
-    order_by = st.radio('Order the parasites by', [ORDER_BY_NICHE, ORDER_BY_GROUP])
+    order_by = st.radio('Order the parasites by', [ORDER_BY_LIFESTYLE, ORDER_BY_GROUP])
 with nav.body:
     counted = get_tissue_expressed_predictions(data_dir, config, selected_taxids, score)
     show_summary(counted)
     shared_similarity = get_shared_interactor_similarity(counted, parasite_groups,
-                                                        group_order, niches, order_by)
+                                                        group_order, lifestyles, order_by)
 
     per_tissue, per_cell_type = count_interactions_per_tissue(data_dir, config,
                                                               selected_taxids, score)
@@ -921,12 +921,12 @@ with nav.body:
     if shared_similarity is not None:
         # the figure carries the column width rather than being stretched, which keeps
         # the matrix square after full screen
-        similarity, shared_counts, clades, row_niches = shared_similarity
+        similarity, shared_counts, clades, row_lifestyles = shared_similarity
         figure, click_layer = similarity_heatmap.generate(
             similarity, shared_counts,
             [(clades, config.get('parasite_groups', {})),
-             (row_niches, {n: web_utils.NICHE_COLORS[n]
-                           for n in web_utils.NICHE_ORDER + [web_utils.UNKNOWN_NICHE]})],
+             (row_lifestyles, {n: web_utils.LIFESTYLE_COLORS[n]
+                           for n in web_utils.LIFESTYLE_ORDER + [web_utils.UNKNOWN_LIFESTYLE]})],
             column, max_side=OVERLAP_SIDE)
         # remounted after every dialog: Streamlit drops an identical selection and
         # plotly reads a second click as a deselection
@@ -971,7 +971,7 @@ with nav.body:
                                                            selected_taxids, score,
                                                            shared_tissue))
     top_shared = get_top_shared_ogs(shared_predictions, parasite_groups, group_order,
-                                    niches, order_by,
+                                    lifestyles, order_by,
                                     web_utils.load_protein_annotations(data_dir),
                                     web_utils.load_deeploc_localisations(data_dir))
     where = '' if shared_tissue == ALL_TISSUES else f' in {shared_tissue}'
@@ -1027,7 +1027,7 @@ with nav.body:
                 'parasites are known to infect.')
     else:
         st.plotly_chart(generate_tissue_dots(per_tissue, parasite_groups, group_order,
-                                             niches, config.get('parasite_groups', {}),
+                                             lifestyles, config.get('parasite_groups', {}),
                                              column),
                         width='stretch')
 
@@ -1064,7 +1064,7 @@ with nav.body:
         help='Gene Ontology biological processes over-represented among the host proteins '
              'each parasite is predicted to reach, tested one parasite at a time as on the '
              "network page: one-sided Fisher's exact test against the host proteins of the "
-             "parasite's niche the pipeline passed, corrected with Benjamini-Hochberg. A "
+             "parasite's lifestyle the pipeline passed, corrected with Benjamini-Hochberg. A "
              'dot wherever a process passes the FDR for a parasite, sized by the number of '
              'its host interactors annotated to the process and shaded by the odds ratio. '
              'The odds ratio rather than the FDR is compared, since the FDR follows how '
@@ -1097,7 +1097,7 @@ with nav.body:
                               horizontal=True, key='compare_go_fdr')
         with st.spinner('Testing the host interactors of every parasite'):
             go_enrichments = get_parasite_enrichments(counted, data_dir, tuple(selected_taxids),
-                                                      niches)
+                                                      lifestyles)
         go_enriched = (None if go_enrichments is None else
                        go_enrichments[go_enrichments['fdr_bh'] <= go_fdr])
         if go_enriched is None or go_enriched.empty:
@@ -1105,10 +1105,10 @@ with nav.body:
                     'confidence.')
         else:
             go_parasites = parasite_order(counted['taxid1_label'].unique(), parasite_groups,
-                                          group_order, niches, order_by)
-            go_terms = select_go_rows(go_enriched, go_rows, data_dir, tuple(selected_taxids), niches)
+                                          group_order, lifestyles, order_by)
+            go_terms = select_go_rows(go_enriched, go_rows, data_dir, tuple(selected_taxids), lifestyles)
             st.plotly_chart(generate_go_dots(go_enriched, go_terms,
-                                             go_parasites, parasite_groups, niches,
+                                             go_parasites, parasite_groups, lifestyles,
                                              config.get('parasite_groups', {}),
                                              column),
                             width='stretch')

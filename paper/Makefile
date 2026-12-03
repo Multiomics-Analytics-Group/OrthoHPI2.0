@@ -64,33 +64,33 @@ figures/funnel_shares.svg figures/funnel_shares.png tables/funnel_shares.csv: ..
 figures/multi_host.svg figures/multi_host.png tables/multi_host.csv: ../config.yml ../data/predictions.parquet ../data/host_orthologs.parquet ../scripts/build_multi_host_figure.py
 	cd .. && $(PYTHON) scripts/build_multi_host_figure.py
 
-# The host orthologous groups at least half of each niche reaches, over the parasites of
+# The host orthologous groups at least half of each lifestyle reaches, over the parasites of
 # human, and the groups each genus of several species reaches on its own.
 figures/shared_ogs.svg figures/shared_ogs.png tables/shared_ogs.csv tables/shared_ogs_genus.csv: ../config.yml ../data/predictions.parquet ../scripts/build_shared_ogs.py
 	cd .. && $(PYTHON) scripts/build_shared_ogs.py
 
-# The same groups ranked within each niche, so that the extracellular parasites do not
+# The same groups ranked within each lifestyle, so that the extracellular parasites do not
 # outnumber the intracellular ones in the selection, by the genera that reach a group
 # without its largest parasite group.
-figures/shared_ogs_niche.svg figures/shared_ogs_niche.png tables/shared_ogs_niche.csv: ../config.yml ../data/predictions.parquet ../scripts/build_shared_ogs.py ../scripts/build_shared_ogs_niche.py
-	cd .. && $(PYTHON) scripts/build_shared_ogs_niche.py
+figures/shared_ogs_lifestyle.svg figures/shared_ogs_lifestyle.png tables/shared_ogs_lifestyle.csv: ../config.yml ../data/predictions.parquet ../scripts/build_shared_ogs.py ../scripts/build_shared_ogs_lifestyle.py
+	cd .. && $(PYTHON) scripts/build_shared_ogs_lifestyle.py
 
-# The groups the niches share and those each reaches mostly on its own, in one heatmap.
-figures/shared_ogs_blocks.svg figures/shared_ogs_blocks.png tables/shared_ogs_blocks.csv: ../config.yml ../data/predictions.parquet ../data/host_orthologs.parquet ../data/eligible_proteins.parquet ../scripts/build_shared_ogs.py ../scripts/build_shared_ogs_niche.py ../scripts/build_shared_ogs_blocks.py
+# The groups the lifestyles share and those each reaches mostly on its own, in one heatmap.
+figures/shared_ogs_blocks.svg figures/shared_ogs_blocks.png tables/shared_ogs_blocks.csv: ../config.yml ../data/predictions.parquet ../data/host_orthologs.parquet ../data/eligible_proteins.parquet ../scripts/build_shared_ogs.py ../scripts/build_shared_ogs_lifestyle.py ../scripts/build_shared_ogs_blocks.py
 	cd .. && $(PYTHON) scripts/build_shared_ogs_blocks.py
 
 # The host processes the parasites of human reach: GO enrichment of each parasite's host
-# interactors against its niche's pool, as the app tests it.
+# interactors against its lifestyle's pool, as the app tests it.
 figures/parasite_go.svg figures/parasite_go.png tables/parasite_go.csv: ../config.yml ../data/predictions.parquet ../data/gos.parquet ../data/eligible_proteins.parquet ../app/web_utils.py ../scripts/build_parasite_go.py
 	cd .. && $(PYTHON) scripts/build_parasite_go.py
 
 # The same processes on equal terms: every parasite tested on the host proteins both
-# niches can reach, compared per genus.
+# lifestyles can reach, compared per genus.
 figures/parasite_go_shared.svg figures/parasite_go_shared.png tables/parasite_go_shared.csv: ../config.yml ../data/predictions.parquet ../data/gos.parquet ../data/eligible_proteins.parquet ../app/web_utils.py ../scripts/build_parasite_go.py ../scripts/build_parasite_go_shared.py
 	cd .. && $(PYTHON) scripts/build_parasite_go_shared.py
 
-# The same processes selected as the shared groups are: those most parasites of each niche
-# are enriched for, then the commonest of each niche.
+# The same processes selected as the shared groups are: those most parasites of each lifestyle
+# are enriched for, then the commonest of each lifestyle.
 figures/parasite_go_common.svg figures/parasite_go_common.png tables/parasite_go_common.csv tables/parasite_go_enriched.csv: ../config.yml ../data/predictions.parquet ../data/gos.parquet ../data/eligible_proteins.parquet ../app/web_utils.py ../scripts/build_parasite_go.py ../scripts/build_parasite_go_common.py
 	cd .. && $(PYTHON) scripts/build_parasite_go_common.py
 

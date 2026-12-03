@@ -1,4 +1,4 @@
-host,parasite,group,niche,interactions,min,q1,median,q3,max
+host,parasite,group,lifestyle,interactions,min,q1,median,q3,max
 human,Trichinella britovi,Nematoda,intracellular,3050,0.352,0.359,0.397,0.454,0.949
 human,Trichinella nativa,Nematoda,intracellular,2364,0.355,0.359,0.400,0.470,0.949
 human,Trichinella nelsoni,Nematoda,intracellular,1542,0.355,0.359,0.400,0.496,0.949

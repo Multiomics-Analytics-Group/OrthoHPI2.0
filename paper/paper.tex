@@ -386,7 +386,7 @@ host cell has access to the host cytoplasm, membrane traffic and nucleus,
 whatever its phylogeny, while an extracellular parasite, from a blood-dwelling
 trypanosome to an intestinal worm, meets the cell surface and the
 extracellular matrix. Part of this split also follows from the method, since
-the host localization filter differs between the niches
+the host localization filter differs between the lifestyles
 (Figure~\ref{fig:workflow}).
 
 % paper/figures/parasite_similarity.pdf is generated: `make figures`.
@@ -395,10 +395,10 @@ the host localization filter differs between the niches
   \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/parasite_similarity}
   \caption{Jaccard similarity of the sets of human proteins reached by each
   pair of parasites. The strips along both axes show each parasite's taxonomic
-  group and niche. The diagonal is left grey.}
+  group and lifestyle. The diagonal is left grey.}
   \label{fig:similarity}
 \end{figure}
-Within a niche, related parasites are more alike. Most clearly, the five
+Within a lifestyle, related parasites are more alike. Most clearly, the five
 \textit{Trichinella} species reach nearly the same host proteins (Jaccard
 similarity 0.65--0.81). They share the same life cycle, in which the larvae
 invade skeletal muscle cells, and differ mainly in host range, geography and
@@ -406,14 +406,14 @@ whether the nurse cell is encapsulated~\todo{cite}, traits that are unlikely to
 be visible at the level of conserved protein interactions.
 
 Next, we investigated which human orthologous groups the parasites share, and
-which each niche reaches on its own (Figure~\ref{fig:shared_ogs}). Each is the
+which each lifestyle reaches on its own (Figure~\ref{fig:shared_ogs}). Each is the
 EggNOG orthologous group of a host protein, and can hold several paralogues.
 Because extracellular parasites outnumber intracellular ones, a single count over
 all 43 human parasites would favour the groups extracellular parasites reach, so
 the figure is built in three blocks. The first holds the groups reached by at
-least half of the parasites of each niche; of the 909 groups reached by at least
+least half of the parasites of each lifestyle; of the 909 groups reached by at least
 two parasites, 13 meet this. The other two rank the remaining groups within each
-niche by the genera that reach them, as species of one genus are not independent,
+lifestyle by the genera that reach them, as species of one genus are not independent,
 and leave out each group's largest parasite group, so that a single conserved
 parasite family cannot place a group on its own.
 
@@ -422,20 +422,20 @@ parasite family cannot place a group on its own.
   \centering
   \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/shared_ogs_blocks}
   \caption{Human orthologous groups shared by intracellular and extracellular
-  parasites, and those each niche reaches mostly on its own. Rows are groups, in
+  parasites, and those each lifestyle reaches mostly on its own. Rows are groups, in
   three blocks. The shared block holds those with a predicted interaction from at
-  least half of the parasites of each niche (at least 9 of 17 intracellular and 13
+  least half of the parasites of each lifestyle (at least 9 of 17 intracellular and 13
   of 26 extracellular), ordered by the total number of parasites. The other two
   hold the remaining groups reached by at least 13 of the 21 extracellular or 5 of
   the 8 intracellular genera when the group's largest parasite group, the one giving
   it the most links, is left out, ordered by that count; a genus reaches a group
-  when at least half of its species of the niche do. Columns are the parasites,
-  grouped by taxon (lower strip) with their niche (upper strip). The band left of
+  when at least half of its species of the lifestyle do. Columns are the parasites,
+  grouped by taxon (lower strip) with their lifestyle (upper strip). The band left of
   the cells gives where DeepLoc~2 places the members of the group the parasites
   reach: the class most of them are predicted in, or several when a member is
   predicted in more than one class or the classes tie. Cell shade is the
   number of proteins of the parasite predicted to interact with the group, on a log
-  scale capped at 20; white cells have none. Hatching marks a niche whose host pool
+  scale capped at 20; white cells have none. Hatching marks a lifestyle whose host pool
   holds no protein of the group, so that it cannot reach it. The right-hand column
   gives the number of distinct parasite orthologous groups from which the group is
   reached (one would mean a single conserved parasite protein transferred many
@@ -466,7 +466,7 @@ and perlecan, reached by 20 extracellular and 7 intracellular parasites
 That so many parasites converge on
 proteins that unrelated pathogens are known to hijack suggests these are general
 points of entry into, and attachment to, host tissue. The amyloid precursor
-protein is reached by parasites of both niches, among them \textit{Toxocara
+protein is reached by parasites of both lifestyles, among them \textit{Toxocara
 canis}, whose larvae can migrate to the central nervous
 system~\todo{cite neurotoxocariasis}; its cleavage product amyloid-$\beta$ acts as
 an antimicrobial peptide~\todo{cite Soscia et al.\ 2010; Kumar et al.\ 2016}, so
@@ -555,7 +555,7 @@ about one gene family than about the breadth of the interaction. The other
 processes enriched on the parasite side are mostly broad, and many rest on one
 or two parasite orthologous groups, which the table counts for each.
 
-The intracellular block reaches further into the cell, as the niche allows, but
+The intracellular block reaches further into the cell, as the lifestyle allows, but
 it is also the block to read most carefully. Eleven of its 14 groups have no
 member in the extracellular host pool, so their absence from extracellular
 parasites is not evidence of a difference, and with only eight intracellular
@@ -606,13 +606,13 @@ reaching the host SNAREs and the NADPH-oxidase subunits NCF1, NCF4 and NOXO1,
 and an ATG8 reaching the host autophagy machinery, so it is the kind of
 convergence the parasite-group count is there to flag.
 
-The host processes reached show both what the niches share and where they
+The host processes reached show both what the lifestyles share and where they
 differ (Figure~\ref{fig:parasite_go}). Each parasite is tested against the host
-proteins it could have reached, those of its own niche that pass the filters,
-so a difference between the niches is not simply a consequence of the
+proteins it could have reached, those of its own lifestyle that pass the filters,
+so a difference between the lifestyles is not simply a consequence of the
 localization filter. Every parasite except \textit{T.~hominis}, which has a
 single prediction, reaches at least one over-represented process. We select
-processes as we selected orthologous groups, by how many parasites of each niche
+processes as we selected orthologous groups, by how many parasites of each lifestyle
 are enriched for them. As species of one genus are not independent, we also give
 the genera, counting a genus when at least half of its species are enriched;
 every enriched process is listed in Supplementary Table~S6.
@@ -628,16 +628,16 @@ every enriched process is listed in Supplementary Table~S6.
   marks a process at FDR $\le 0.05$, sized by the number of the parasite's host
   interactors annotated to the process and shaded by the odds ratio. Rows are
   processes annotated to at most 200 human proteins, in three blocks: those enriched
-  in at least half of the parasites of each niche (at least 9 of 17 intracellular
-  and 13 of 26 extracellular), then the 12 most common others of each niche. Within
+  in at least half of the parasites of each lifestyle (at least 9 of 17 intracellular
+  and 13 of 26 extracellular), then the 12 most common others of each lifestyle. Within
   a block, rows are ordered by the number of parasites and ties by the median odds
   ratio. A process is left out if it shares at least half of its annotated human
   proteins with a row already chosen. Hatching marks a process that cannot be
-  enriched in that niche, because the pool it is tested against holds too few (at
+  enriched in that lifestyle, because the pool it is tested against holds too few (at
   most 10) or too many (at least 500) proteins annotated to it.}
   \label{fig:parasite_go}
 \end{figure}
-Seven processes are enriched in at least half of the parasites of each niche.
+Seven processes are enriched in at least half of the parasites of each lifestyle.
 Three are membrane traffic: vesicle fusion (11 intracellular and 14 extracellular
 parasites, from 6 and 13 genera), lysosomal transport (14 and 14, from 5 and 14
 genera) and Golgi vesicle transport (11 and 18, from 6 and 14 genera).
@@ -1000,7 +1000,7 @@ NNF21OC0069089, Phase Out --- NNF25SA0109652, BRIGHT --- NNF24SA0100980).
 \section*{Supplementary material}
 \subsection*{Supplementary tables}
 \textbf{Supplementary Table S1} (\texttt{funnel\_supplementary.csv}). One row
-per host--parasite pair, ordered by host, then by niche and taxonomic group: the
+per host--parasite pair, ordered by host, then by lifestyle and taxonomic group: the
 host and parasite proteins surviving each stage of the pipeline, and the number
 of predicted interactions of the pair. Supplied as a comma-separated file
 rather than typeset, since the rows are meant to be sorted and filtered.
@@ -1027,8 +1027,8 @@ identifier and gene name, and the confidence score.
 
 \textbf{Supplementary Table S5} (\texttt{shared\_ogs\_blocks.csv}). The rows of
 Figure~\ref{fig:shared_ogs}: the block, the group with its protein family and the
-gene symbols reached, the parasites of each niche reaching it, the genera of each
-niche left without its largest parasite group, and the niches that cannot reach it.
+gene symbols reached, the parasites of each lifestyle reaching it, the genera of each
+lifestyle left without its largest parasite group, and the lifestyles that cannot reach it.
 
 \textbf{Supplementary Table S6} (\texttt{parasite\_go\_enriched.csv}). Every Gene
 Ontology biological process over-represented at FDR $\le 0.05$ among the human
@@ -1066,7 +1066,7 @@ stage of the pipeline keeps, for every host--parasite pair.
   from the stage before. The grey counts show the size of the parasite's STRING
   proteome and the number of predicted interactions of the pair. The size of
   the host proteome is given in parentheses after its name. The strips beside
-  the names give the niche (outer) and the taxonomic group (inner). The counts
+  the names give the lifestyle (outer) and the taxonomic group (inner). The counts
   behind every cell are in Supplementary Table~S1.}
   \label{fig:funnel}
 \end{figure}
@@ -1081,9 +1081,9 @@ every host--parasite pair, split by the localization of the host protein.
   \centering
   \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/networks}
   \caption{Predicted interactions of every host--parasite pair, one block per
-  host, parasites ordered by niche and then taxonomic group. The bars are
+  host, parasites ordered by lifestyle and then taxonomic group. The bars are
   split by the localization of the host proteins predicted by DeepLoc. The
-  strips give each parasite's taxonomic group and niche. The counts are also
+  strips give each parasite's taxonomic group and lifestyle. The counts are also
   given, per host--parasite pair, in Table~\ref{tab:parasites}.}
   \label{fig:networks}
 \end{figure}
@@ -1105,7 +1105,7 @@ scores of the predictions.
   below 0.35. Boxes span the interquartile range with the median marked,
   whiskers extend to 1.5 times the interquartile range, and outliers are not
   drawn. \textit{T.~hominis} has a single prediction. The strips beside the
-  names give the niche (outer) and the taxonomic group (inner).}
+  names give the lifestyle (outer) and the taxonomic group (inner).}
   \label{fig:confidence}
 \end{figure}
 
@@ -1143,7 +1143,7 @@ for the host (Figure~\ref{fig:deeploc_pools_host}) and parasite
   decided on, for \textbf{(A)}~extracellular, \textbf{(B)}~cell membrane,
   \textbf{(C)}~cytoplasm and \textbf{(D)}~nucleus, one violin per host. The
   filter follows the tissue filter, so the proteins of a host are those expressed
-  in a tissue infected by one of its parasites whose niche reads that class:
+  in a tissue infected by one of its parasites whose lifestyle reads that class:
   every parasite for A and B, the intracellular ones for C and D. The dotted line
   marks the cut-off, DeepLoc~2's default for the Accurate model; the part of a
   violin over it is shaded, and the share of the proteins it keeps is given at
@@ -1162,7 +1162,7 @@ for the host (Figure~\ref{fig:deeploc_pools_host}) and parasite
   parasite, and \textbf{(B)}~cell membrane, for the unicellular parasites, the
   only ones the filter reads that class for. The dotted line, shading and shares
   are as in Supplementary Figure~\ref{fig:deeploc_pools_host}. The strips beside
-  the names give the niche (outer) and the taxonomic group (inner).}
+  the names give the lifestyle (outer) and the taxonomic group (inner).}
   \label{fig:deeploc_pools_parasite}
 \end{figure}
 

@@ -93,90 +93,90 @@ def parasite_tissue_proteins(config_file, tissues, valid_proteins):
     return infected
 
 
-def parasite_targets(config_file, valid_proteins, reachable, infected, default_niche):
+def parasite_targets(config_file, valid_proteins, reachable, infected, default_lifestyle):
     '''
     {parasite taxid: host proteins it can be predicted to bind}: those of the hosts it
-    infects that its niche reaches and that are expressed in a tissue it infects.
+    infects that its lifestyle reaches and that are expressed in a tissue it infects.
     '''
     hosts = utils.read_config(filepath=config_file, field='hosts')
     parasites = utils.read_config(filepath=config_file, field='parasites')
-    niches = get_parasite_niches(config_file, set(reachable), default_niche)
+    lifestyles = get_parasite_lifestyles(config_file, set(reachable), default_lifestyle)
     targets = {}
     for taxid, parasite in parasites.items():
         allowed = parasite.get('hosts')
         host_proteins = set().union(*(valid_proteins[host] for host in hosts
                                       if allowed is None or int(host) in allowed))
-        targets[int(taxid)] = (host_proteins & reachable[niches[int(taxid)]]
+        targets[int(taxid)] = (host_proteins & reachable[lifestyles[int(taxid)]]
                                & infected[int(taxid)])
 
     return targets
 
 
-def get_parasite_niches(config_file, known_niches, default_niche):
+def get_parasite_lifestyles(config_file, known_lifestyles, default_lifestyle):
     '''
     Where each parasite of the configuration sits relative to the host cell, which
     decides which host proteins it is in a position to reach.
     '''
     parasites = utils.read_config(filepath=config_file, field='parasites')
-    niches = {}
+    lifestyles = {}
     for taxid, parasite in parasites.items():
-        niche = str(parasite.get('niche', '')).strip().lower()
-        if niche not in known_niches:
-            print(f"  WARNING: {parasite.get('label', taxid)} has no usable niche "
-                  f"({parasite.get('niche')!r}); filtering it as {default_niche}")
-            niche = default_niche
-        niches[int(taxid)] = niche
+        lifestyle = str(parasite.get('lifestyle', '')).strip().lower()
+        if lifestyle not in known_lifestyles:
+            print(f"  WARNING: {parasite.get('label', taxid)} has no usable lifestyle "
+                  f"({parasite.get('lifestyle')!r}); filtering it as {default_lifestyle}")
+            lifestyle = default_lifestyle
+        lifestyles[int(taxid)] = lifestyle
 
-    return niches
+    return lifestyles
 
 
-def host_niches(config_file, taxid, niches):
-    '''The niches that reach into one host: those of the parasites that infect it.'''
+def host_lifestyles(config_file, taxid, lifestyles):
+    '''The lifestyles that reach into one host: those of the parasites that infect it.'''
     parasites = utils.read_config(filepath=config_file, field='parasites')
     reaching = set()
     for parasite_taxid, parasite in parasites.items():
         hosts = parasite.get('hosts')
         if hosts is None or int(taxid) in hosts:
-            reaching.add(niches[int(parasite_taxid)])
+            reaching.add(lifestyles[int(parasite_taxid)])
 
     return reaching
 
 
-def apply_deeploc_filter(config_file, valid_proteins, deeploc_dir, niche_cutoffs,
-                         default_niche):
+def apply_deeploc_filter(config_file, valid_proteins, deeploc_dir, lifestyle_cutoffs,
+                         default_lifestyle):
     '''
     Filter host proteins to the ones a parasite can reach, using DeepLoc 2 (Accurate)
     predictions, replacing the COMPARTMENTS plasma-membrane filter.
     '''
     hosts = utils.read_config(filepath=config_file, field='hosts')
-    niches = get_parasite_niches(config_file, set(niche_cutoffs), default_niche)
-    reachable = {niche: set() for niche in niche_cutoffs}
+    lifestyles = get_parasite_lifestyles(config_file, set(lifestyle_cutoffs), default_lifestyle)
+    reachable = {lifestyle: set() for lifestyle in lifestyle_cutoffs}
     for taxid in hosts:
-        reaching = host_niches(config_file, taxid, niches)
+        reaching = host_lifestyles(config_file, taxid, lifestyles)
         matches = sorted(glob.glob(os.path.join(deeploc_dir, str(taxid), 'results_*.csv')))
         if not matches:
             print(f"  WARNING: no DeepLoc results for host {taxid} in {deeploc_dir}; "
                   "keeping its proteins unfiltered")
-            for niche in reaching:
-                reachable[niche].update(valid_proteins[taxid])
+            for lifestyle in reaching:
+                reachable[lifestyle].update(valid_proteins[taxid])
             continue
 
         df = pd.read_csv(matches[-1])
-        per_niche = {}
-        for niche in reaching:
+        per_lifestyle = {}
+        for lifestyle in reaching:
             keep = pd.Series(False, index=df.index)
-            for localisation, cutoff in niche_cutoffs[niche].items():
+            for localisation, cutoff in lifestyle_cutoffs[lifestyle].items():
                 keep = keep | (df[localisation] > cutoff)
-            per_niche[niche] = set(df.loc[keep, 'Protein_ID'])
+            per_lifestyle[lifestyle] = set(df.loc[keep, 'Protein_ID'])
 
-        kept = set().union(*per_niche.values()) if per_niche else set()
+        kept = set().union(*per_lifestyle.values()) if per_lifestyle else set()
         valid_proteins[taxid] = {p: n for p, n in valid_proteins[taxid].items()
                                  if p in kept}
-        for niche, proteins in per_niche.items():
-            reachable[niche].update(proteins & set(valid_proteins[taxid]))
+        for lifestyle, proteins in per_lifestyle.items():
+            reachable[lifestyle].update(proteins & set(valid_proteins[taxid]))
         print(f"    taxid {taxid}: {len(valid_proteins[taxid])} proteins kept ("
-              + ', '.join(f"{niche} {len(reachable[niche] & set(valid_proteins[taxid]))}"
-                          for niche in sorted(per_niche)) + ")")
+              + ', '.join(f"{lifestyle} {len(reachable[lifestyle] & set(valid_proteins[taxid]))}"
+                          for lifestyle in sorted(per_lifestyle)) + ")")
 
     return reachable
 

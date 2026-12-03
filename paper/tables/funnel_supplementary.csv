@@ -1,4 +1,4 @@
-Host,Parasite,Parasite taxid,Taxonomic group,Niche in the host,Host proteins: STRING proteome,Host proteins: expressed in an infected tissue,Host proteins: in a reachable localisation,Host proteins: in a KOG group,Host proteins: in a predicted PPI,Parasite proteins: STRING proteome,Parasite proteins: secreted or on the surface,Parasite proteins: in a KOG group,Parasite proteins: in a predicted PPI,Predicted interactions
+Host,Parasite,Parasite taxid,Taxonomic group,Lifestyle,Host proteins: STRING proteome,Host proteins: expressed in an infected tissue,Host proteins: in a reachable localisation,Host proteins: in a KOG group,Host proteins: in a predicted PPI,Parasite proteins: STRING proteome,Parasite proteins: secreted or on the surface,Parasite proteins: in a KOG group,Parasite proteins: in a predicted PPI,Predicted interactions
 human,Trichinella britovi,45882,Nematoda,intracellular,19699,15454,13042,10988,801,15466,1202,620,82,3050
 human,Trichinella nativa,6335,Nematoda,intracellular,19699,15454,13042,10988,766,13202,1048,562,73,2364
 human,Trichinella nelsoni,6336,Nematoda,intracellular,19699,15454,13042,10988,769,13005,989,504,63,1542

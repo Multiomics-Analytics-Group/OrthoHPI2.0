@@ -20,17 +20,17 @@ DEEPLOC_CUTOFFS = {
     'Nucleus': 0.50136719,
 }
 
-# which classes each niche reaches. Both keep the host surface; intracellular adds cytosol
+# which classes each lifestyle reaches. Both keep the host surface; intracellular adds cytosol
 # and nucleus. The organelle classes are left out: adding them keeps 93% of the human
 # proteome
-DEEPLOC_NICHE_CLASSES = {
+DEEPLOC_LIFESTYLE_CLASSES = {
     'extracellular': ('Extracellular', 'Cell membrane'),
     'intracellular': ('Extracellular', 'Cell membrane', 'Cytoplasm', 'Nucleus'),
 }
-# the narrower niche, so a missing value cannot widen a host pool by accident
-DEEPLOC_DEFAULT_NICHE = 'extracellular'
-DEEPLOC_NICHE_CUTOFFS = {niche: {c: DEEPLOC_CUTOFFS[c] for c in classes}
-                         for niche, classes in DEEPLOC_NICHE_CLASSES.items()}
+# the narrower lifestyle, so a missing value cannot widen a host pool by accident
+DEEPLOC_DEFAULT_LIFESTYLE = 'extracellular'
+DEEPLOC_LIFESTYLE_CUTOFFS = {lifestyle: {c: DEEPLOC_CUTOFFS[c] for c in classes}
+                         for lifestyle, classes in DEEPLOC_LIFESTYLE_CLASSES.items()}
 
 
 def get_proteins(config_file):
@@ -79,13 +79,13 @@ def filter_proteins(config_file, data_dir, proteins):
     tissues = filters.apply_tissue_filter(config_file=config_file, valid_proteins=proteins, cutoff=TISSUE_CUTOFF)
     reachable = filters.apply_deeploc_filter(config_file=config_file, valid_proteins=proteins,
                                              deeploc_dir=os.path.join(data_dir, DEEPLOC_ACCURATE_DIR),
-                                             niche_cutoffs=DEEPLOC_NICHE_CUTOFFS,
-                                             default_niche=DEEPLOC_DEFAULT_NICHE)
+                                             lifestyle_cutoffs=DEEPLOC_LIFESTYLE_CUTOFFS,
+                                             default_lifestyle=DEEPLOC_DEFAULT_LIFESTYLE)
     infected = filters.parasite_tissue_proteins(config_file=config_file, tissues=tissues,
                                                 valid_proteins=proteins)
     targets = filters.parasite_targets(config_file=config_file, valid_proteins=proteins,
                                        reachable=reachable, infected=infected,
-                                       default_niche=DEEPLOC_DEFAULT_NICHE)
+                                       default_lifestyle=DEEPLOC_DEFAULT_LIFESTYLE)
 
     return utils.merge_dict_of_dicts(dict_of_dicts=proteins), tissues, reachable, targets
 
@@ -95,11 +95,11 @@ def save_eligible_proteins(proteins, output_file, reachable=None):
     eligible = pd.DataFrame(sorted(proteins.items()), columns=['protein', 'name'])
     eligible['taxid'] = eligible['protein'].str.split('.').str[0]
     if reachable:
-        # every host protein of the pool is in some niche's set, so what is in none is a
+        # every host protein of the pool is in some lifestyle's set, so what is in none is a
         # parasite protein
         parasite_side = ~eligible['protein'].isin(set().union(*reachable.values()))
-        for niche, host_proteins in sorted(reachable.items()):
-            eligible[f'reachable_{niche}'] = (eligible['protein'].isin(host_proteins)
+        for lifestyle, host_proteins in sorted(reachable.items()):
+            eligible[f'reachable_{lifestyle}'] = (eligible['protein'].isin(host_proteins)
                                               | parasite_side)
 
     utils.save_to_parquet(eligible, output_file)

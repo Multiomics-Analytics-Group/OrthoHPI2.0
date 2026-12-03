@@ -22,7 +22,7 @@ import utils
 from pipeline import homology
 from scripts import figure_style
 
-NICHE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
+LIFESTYLE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
 # a host with fewer parasites still gets a block this many boxes tall
 MIN_COLUMN = 3
 # the lowest score a kept link can have
@@ -31,7 +31,7 @@ SCORE_FLOOR = homology.EVIDENCE_CUTOFF / 2
 
 def collect(config, data_dir):
     '''The score of every prediction, labelled with its host and parasite; hosts in config
-    order, parasites by niche, group then name.'''
+    order, parasites by lifestyle, group then name.'''
     parasites = config['parasites']
     hosts = {str(t): h['label'].split('(')[1].rstrip(')') for t, h in config['hosts'].items()}
     predictions = pd.read_parquet(os.path.join(data_dir, 'predictions.parquet'))
@@ -41,14 +41,14 @@ def collect(config, data_dir):
     frames = []
     for host, host_name in hosts.items():
         for taxid, parasite in sorted(parasites.items(),
-                                      key=lambda item: (list(NICHE_COLORS).index(item[1]['niche']),
+                                      key=lambda item: (list(LIFESTYLE_COLORS).index(item[1]['lifestyle']),
                                                         order.index(item[1]['group']),
                                                         item[1]['label'])):
             if int(host) not in parasite['hosts']:
                 continue
             edges = predictions[(predictions['taxid1'] == str(taxid)) & (predictions['taxid2'] == host)]
             frames.append(pd.DataFrame({'host': host_name, 'parasite': parasite['label'],
-                                        'group': parasite['group'], 'niche': parasite['niche'],
+                                        'group': parasite['group'], 'lifestyle': parasite['lifestyle'],
                                         'score': edges['weight'].values}))
 
     return pd.concat(frames, ignore_index=True)
@@ -56,7 +56,7 @@ def collect(config, data_dir):
 
 def summarise(scores):
     '''One row per host-parasite pair: the interactions and the quartiles of their scores.'''
-    pairs = scores.groupby(['host', 'parasite', 'group', 'niche'], sort=False)['score']
+    pairs = scores.groupby(['host', 'parasite', 'group', 'lifestyle'], sort=False)['score']
     table = pairs.describe()[['count', 'min', '25%', '50%', '75%', 'max']]
     table.columns = ['interactions', 'min', 'q1', 'median', 'q3', 'max']
     table['interactions'] = table['interactions'].astype(int)
@@ -69,7 +69,7 @@ def draw(config, scores, output_stem):
     the others stacked on the right, so every row is the same height."""
     figure_style.apply()
     taxon_colors = config['parasite_groups']
-    pairs = scores[['host', 'parasite', 'group', 'niche']].drop_duplicates()
+    pairs = scores[['host', 'parasite', 'group', 'lifestyle']].drop_duplicates()
     hosts = list(dict.fromkeys(pairs['host']))
     sizes = {h: max((pairs['host'] == h).sum(), MIN_COLUMN) for h in hosts}
     first = max(hosts, key=sizes.get)
@@ -102,9 +102,9 @@ def draw(config, scores, output_stem):
                        medianprops=dict(color='#111111', linewidth=1),
                        whiskerprops=dict(color='#333333', linewidth=0.6),
                        capprops=dict(color='#333333', linewidth=0.6))
-        # the group and niche strips beside the names
+        # the group and lifestyle strips beside the names
         for i, row in rows.iterrows():
-            for offset, color in ((0, taxon_colors[row['group']]), (1, NICHE_COLORS[row['niche']])):
+            for offset, color in ((0, taxon_colors[row['group']]), (1, LIFESTYLE_COLORS[row['lifestyle']])):
                 ax.add_patch(Rectangle((-0.8 - 0.035 * offset, i - 0.4), 0.022, 0.8, color=color,
                                        linewidth=0, clip_on=False, transform=ax.get_yaxis_transform()))
         ax.set_title(host, fontweight='bold', loc='left', pad=3)
@@ -124,7 +124,7 @@ def draw(config, scores, output_stem):
     figure_style.stack_legends(fig, left=0.19, blocks=[
         ('Taxonomic group', [Patch(color=c, label=g) for g, c in taxon_colors.items()
                              if g in set(pairs['group'])]),
-        ('Niche', [Patch(color=c, label=niche) for niche, c in NICHE_COLORS.items()])])
+        ('Lifestyle', [Patch(color=c, label=lifestyle) for lifestyle, c in LIFESTYLE_COLORS.items()])])
     for extension in ('svg', 'png'):
         fig.savefig(f'{output_stem}.{extension}', dpi=300)
     plt.close(fig)

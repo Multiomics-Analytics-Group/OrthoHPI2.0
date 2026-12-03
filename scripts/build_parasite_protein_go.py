@@ -30,7 +30,7 @@ def enrich(config, data_dir, edges):
         if not test.empty:
             tests.append(test.drop(columns=['B', 'C', 'D'])
                          .rename(columns={'A': 'n_proteins'})
-                         .assign(taxid=int(taxid), niche=web_utils.parasite_niche(config, taxid)))
+                         .assign(taxid=int(taxid), lifestyle=web_utils.parasite_lifestyle(config, taxid)))
 
     return pd.concat(tests, ignore_index=True)
 
@@ -58,8 +58,8 @@ if __name__ == '__main__':
     group_of = edges.drop_duplicates('source').set_index('source')['group1']
     enriched['n_groups'] = enriched['nodes'].map(lambda nodes: group_of[nodes.split(',')].nunique())
     enriched['parasite'] = enriched['taxid'].map(lambda t: parasites[t]['label'])
-    enriched = enriched.sort_values(['niche', 'parasite', 'fdr_bh'])
-    enriched[['parasite', 'taxid', 'niche', 'go_id', 'go_term', 'n_proteins', 'n_groups',
+    enriched = enriched.sort_values(['lifestyle', 'parasite', 'fdr_bh'])
+    enriched[['parasite', 'taxid', 'lifestyle', 'go_id', 'go_term', 'n_proteins', 'n_groups',
               'odds_ratio', 'p_value', 'fdr_bh', 'nodes']].to_csv(args.table, index=False)
     print(f"Wrote {args.table}: {len(enriched)} enriched processes over "
           f"{enriched['taxid'].nunique()} parasites, {enriched['go_id'].nunique()} distinct")

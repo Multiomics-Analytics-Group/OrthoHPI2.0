@@ -1,8 +1,8 @@
 '''
 Write the parasite table of the paper from config.yml: every parasite with its
-organisation (U/M), niche (I/E), hosts, predicted interactions and lifecycle
+organisation (U/M), lifestyle (I/E), hosts, predicted interactions and lifecycle
 tissues. Rows are grouped by taxonomic group, in the order of config.yml, under
-a header in the group's colour, then ordered by niche, intracellular first.
+a header in the group's colour, then ordered by lifestyle, intracellular first.
 Three renderings of the same rows go to
 paper/tables/: parasites.tex is \input by paper.tex, parasites.csv opens in
 Google Sheets, and parasites.html pastes into Google Docs as a table when
@@ -39,8 +39,8 @@ def build_rows(config_file, predictions_file):
     parasites = utils.read_config(filepath=config_file, field='parasites')
     hosts = utils.read_config(filepath=config_file, field='hosts')
     tissues = utils.read_config(filepath=config_file, field='tissues')
-    # rows by group in config.yml order, then by niche, intracellular first
-    niche_order = ['intracellular', 'extracellular']
+    # rows by group in config.yml order, then by lifestyle, intracellular first
+    lifestyle_order = ['intracellular', 'extracellular']
     group_order = list(utils.read_config(filepath=config_file, field='parasite_groups'))
 
     # The common name in parentheses is enough to identify a host here.
@@ -49,23 +49,23 @@ def build_rows(config_file, predictions_file):
     rows = []
     def order(item):
         parasite = item[1]
-        return (group_order.index(parasite['group']), niche_order.index(parasite['niche']),
+        return (group_order.index(parasite['group']), lifestyle_order.index(parasite['lifestyle']),
                 parasite['label'])
 
     for taxid, parasite in sorted(parasites.items(), key=order):
         rows.append({
             'Species': parasite['label'],
             'Group': parasite['group'],
-            'Niche': parasite['niche'],
+            'Lifestyle': parasite['lifestyle'],
             'U/M': 'M' if parasite.get('multicellular') else 'U',
-            'I/E': parasite['niche'][0].upper(),
+            'I/E': parasite['lifestyle'][0].upper(),
             # One entry per host, so that each count lines up with its host.
             'HostList': [host_names[host] for host in parasite['hosts']],
             'PPIList': [counts.get((int(taxid), int(host)), 0)
                         for host in parasite['hosts']],
             'Tissues': ', '.join(tissues[bto] for bto in parasite['tissues']),
         })
-    return pd.DataFrame(rows, columns=['Niche', 'Species', 'Group', 'U/M', 'I/E',
+    return pd.DataFrame(rows, columns=['Lifestyle', 'Species', 'Group', 'U/M', 'I/E',
                                        'HostList', 'PPIList', 'Tissues'])
 
 
@@ -131,7 +131,7 @@ def write_tex(table, path, group_colors):
         r'\clearpage',
         r'\noindent\begin{minipage}{\textwidth}',
         r'\captionof{table}{(Previous page.) Parasites included in OrthoHPI 2.0, by'
-        r' taxonomic group, then niche in the host. Group names are coloured as in'
+        r' taxonomic group, then lifestyle. Group names are coloured as in'
         r' the figures. U/M: unicellular or multicellular; I/E: intracellular or'
         r' extracellular; tissues are those the parasite occupies in the host'
         r' during its lifecycle; PPIs: predicted protein--protein interactions of'

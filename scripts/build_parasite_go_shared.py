@@ -1,8 +1,8 @@
 '''
 The host processes the parasites of one host reach, compared on equal terms. Every
-parasite is tested against the host proteins both niches can reach, the extracellular
+parasite is tested against the host proteins both lifestyles can reach, the extracellular
 pool, on its interactors within that pool, so that a process can be tested for every
-parasite whatever its niche. Species are averaged per genus, as species of one genus are
+parasite whatever its lifestyle. Species are averaged per genus, as species of one genus are
 not independent, and a genus counts as enriched for a process at FDR <= 0.05 in at least
 half its species. Groups are compared on the mean log2 odds ratios of their genera with a
 two-sided Mann-Whitney test, Benjamini-Hochberg corrected over the processes enriched for
@@ -29,7 +29,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, 'app')]
 import utils
 import web_utils
 from scripts import figure_style
-from scripts.build_parasite_go import GO_SEQUENTIAL, LABEL_CHARS, NICHE_COLORS
+from scripts.build_parasite_go import GO_SEQUENTIAL, LABEL_CHARS, LIFESTYLE_COLORS
 
 HELMINTHS = {'Nematoda', 'Trematoda', 'Cestoda'}
 FLATWORMS = {'Trematoda', 'Cestoda'}
@@ -64,12 +64,12 @@ def log_odds(sets, background):
 
 
 def genus_table(values, parasites):
-    '''Parasite columns averaged per genus; a genus in two niches is two columns.'''
-    units = {t: (parasites[t]['label'].split(' ')[0], parasites[t]['niche'],
+    '''Parasite columns averaged per genus; a genus in two lifestyles is two columns.'''
+    units = {t: (parasites[t]['label'].split(' ')[0], parasites[t]['lifestyle'],
                  parasites[t]['group']) for t in values.columns}
     grouped = values.T.groupby(pd.Series(units)).mean().T
     grouped.columns = pd.MultiIndex.from_tuples(grouped.columns,
-                                                names=['genus', 'niche', 'group'])
+                                                names=['genus', 'lifestyle', 'group'])
 
     return grouped
 
@@ -113,7 +113,7 @@ def draw(odds, enriched, blocks, names, columns, output_stem):
     xs = {}
     x = 0.0
     for i, column in enumerate(columns):
-        if i and column['niche'] != columns[i - 1]['niche']:
+        if i and column['lifestyle'] != columns[i - 1]['lifestyle']:
             x += 0.25
         xs[i] = x
         x += 1
@@ -145,13 +145,13 @@ def draw(odds, enriched, blocks, names, columns, output_stem):
     for side in ax.spines.values():
         side.set_visible(False)
 
-    # the niche over its columns, named on the strip
+    # the lifestyle over its columns, named on the strip
     strip = 1.3
-    for niche, ink in (('intracellular', 'white'), ('extracellular', '#222222')):
-        own = [xs[i] for i, c in enumerate(columns) if c['niche'] == niche]
+    for lifestyle, ink in (('intracellular', 'white'), ('extracellular', '#222222')):
+        own = [xs[i] for i, c in enumerate(columns) if c['lifestyle'] == lifestyle]
         ax.add_patch(Rectangle((own[0] - 0.48, -0.7 - strip), own[-1] - own[0] + 0.96, strip,
-                               color=NICHE_COLORS[niche], linewidth=0, clip_on=False))
-        ax.text((own[0] + own[-1]) / 2, -0.7 - strip / 2, niche.capitalize(), ha='center',
+                               color=LIFESTYLE_COLORS[lifestyle], linewidth=0, clip_on=False))
+        ax.text((own[0] + own[-1]) / 2, -0.7 - strip / 2, lifestyle.capitalize(), ha='center',
                 va='center', color=ink, clip_on=False)
     ax.tick_params(axis='x', pad=4 + (strip + 0.1) * figure_style.DENSE_ROW * 72)
 
@@ -271,11 +271,11 @@ if __name__ == '__main__':
     blocks = [block for block in blocks if block[1]]
 
     columns = []
-    for niche in NICHE_COLORS:
+    for lifestyle in LIFESTYLE_COLORS:
         for group in config['parasite_groups']:
-            own = genera(lambda c: c[1] == niche and c[2] == group)
+            own = genera(lambda c: c[1] == lifestyle and c[2] == group)
             if own:
-                columns.append({'niche': niche, 'genera': own,
+                columns.append({'lifestyle': lifestyle, 'genera': own,
                                 'label': f'{group} ({len(own)})'})
     draw(odds, genus_hits, blocks, names, columns, args.figure)
     print(f'Wrote {args.figure}.svg and .png: {sum(len(b[1]) for b in blocks)} processes')

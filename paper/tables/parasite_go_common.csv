@@ -1,11 +1,11 @@
 block,go_id,go_term,intracellular,extracellular,intracellular_genera,extracellular_genera,size,median_odds
-Shared by the niches,GO:0034446,Substrate adhesion-dependent cell spreading,11,23,5,18,57,6.880381592386597
-Shared by the niches,GO:0051701,Biological process involved in interaction with host,9,25,4,20,136,4.962979356060606
-Shared by the niches,GO:0071711,Basement membrane organization,9,20,4,16,27,11.200566973777462
-Shared by the niches,GO:0048193,Golgi vesicle transport,11,18,6,14,188,6.910344827586207
-Shared by the niches,GO:0007041,Lysosomal transport,14,14,5,14,103,5.98265363300676
-Shared by the niches,GO:1905475,Regulation of protein localization to membrane,9,17,3,14,142,4.884588253120587
-Shared by the niches,GO:0006906,Vesicle fusion,11,14,6,13,67,12.356965174129353
+Shared by the lifestyles,GO:0034446,Substrate adhesion-dependent cell spreading,11,23,5,18,57,6.880381592386597
+Shared by the lifestyles,GO:0051701,Biological process involved in interaction with host,9,25,4,20,136,4.962979356060606
+Shared by the lifestyles,GO:0071711,Basement membrane organization,9,20,4,16,27,11.200566973777462
+Shared by the lifestyles,GO:0048193,Golgi vesicle transport,11,18,6,14,188,6.910344827586207
+Shared by the lifestyles,GO:0007041,Lysosomal transport,14,14,5,14,103,5.98265363300676
+Shared by the lifestyles,GO:1905475,Regulation of protein localization to membrane,9,17,3,14,142,4.884588253120587
+Shared by the lifestyles,GO:0006906,Vesicle fusion,11,14,6,13,67,12.356965174129353
 Mainly extracellular,GO:0031589,Cell-substrate adhesion,4,26,2,21,183,5.064971317561382
 Mainly extracellular,GO:0007229,Integrin-mediated signaling pathway,5,24,2,19,93,6.52743628185907
 Mainly extracellular,GO:0034367,Protein-containing complex remodeling,2,23,0,19,28,12.0

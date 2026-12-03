@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import utils
 from scripts import figure_style
-from scripts.build_filter_funnel import NICHE_COLORS, NICHE_ORDER
+from scripts.build_filter_funnel import LIFESTYLE_COLORS, LIFESTYLE_ORDER
 
 # (column header, stage kept, stage before it), host side then parasite side
 HOST_STEPS = [('TISSUES', 'host_tissue', 'host_proteome'),
@@ -54,7 +54,7 @@ BLOCK_GAP = 9
 def shares(table):
     '''Per pair: the share each stage keeps of the stage before, empty where that kept
     nothing, and the counts that frame them.'''
-    out = table[['host', 'species', 'group', 'niche', 'host_proteome', 'parasite_proteome']].copy()
+    out = table[['host', 'species', 'group', 'lifestyle', 'host_proteome', 'parasite_proteome']].copy()
     for side, steps in (('host', HOST_STEPS), ('parasite', PARASITE_STEPS)):
         for label, kept, before in steps:
             out[f'{side} {label}'] = (table[kept] / table[before].replace(0, np.nan)).round(4)
@@ -88,7 +88,7 @@ def count_label(value):
 
 def draw_block(ax, rows, group_colors, cmap):
     '''One host's pairs: a row of cells per pair, the share printed in each and the
-    counts in plain text, the niche and group strips left of the cells and the parasite
+    counts in plain text, the lifestyle and group strips left of the cells and the parasite
     names left of those.'''
     cells, groups = layout()
     for i, row in rows.iterrows():
@@ -105,8 +105,8 @@ def draw_block(ax, rows, group_colors, cmap):
                 text = '<1' if 0 < value < 0.005 else f'{value * 100:.0f}'
                 ax.text(x + 0.5, i + 0.52, text, ha='center', va='center',
                         color='white' if value > DARK else '#333333')
-        # niche outermost, taxonomic group beside it, as in the funnel
-        for x, color in zip(STRIP_X, (NICHE_COLORS[row['niche']], group_colors[row['group']])):
+        # lifestyle outermost, taxonomic group beside it, as in the funnel
+        for x, color in zip(STRIP_X, (LIFESTYLE_COLORS[row['lifestyle']], group_colors[row['group']])):
             ax.add_patch(Rectangle((x, i + 0.04), STRIP_WIDTH, 0.92, color=color, linewidth=0))
 
     ax.set_xlim(STRIP_X[0] - 0.05, cells[-1][0] + 1)
@@ -173,8 +173,8 @@ def draw(table, group_colors, output_stem):
     colorbar.outline.set_visible(False)
     bar.set_title('Proteins kept from the stage before (%)', fontsize=figure_style.FONT, loc='left')
     figure_style.stack_legends(fig, left=(x_other - NAMES) / figure_width, ncol=3, blocks=[
-        ('Parasite niche in the host',
-         [Patch(color=NICHE_COLORS[niche], label=niche) for niche in NICHE_ORDER]),
+        ('Parasite lifestyle',
+         [Patch(color=LIFESTYLE_COLORS[lifestyle], label=lifestyle) for lifestyle in LIFESTYLE_ORDER]),
         ('Taxonomic group', [Patch(color=color, label=group) for group, color in group_colors.items()])])
     for extension in ('svg', 'png'):
         fig.savefig(f'{output_stem}.{extension}', dpi=300)

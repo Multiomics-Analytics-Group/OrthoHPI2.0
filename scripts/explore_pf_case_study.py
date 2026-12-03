@@ -67,7 +67,7 @@ def stage(label, tissue, cell_type, edges, go_df):
 def load(config, data_dir, parasite, host):
     '''
     The predicted links of the pair, the tissue annotation of their host proteins, and
-    the host GO annotation of the pool the parasite's niche reaches, which is the
+    the host GO annotation of the pool the parasite's lifestyle reaches, which is the
     background the app tests enrichment against.
     '''
     predictions = pd.read_parquet(os.path.join(data_dir, 'predictions.parquet'))
@@ -77,7 +77,7 @@ def load(config, data_dir, parasite, host):
     annotation = annotation[annotation['Gene'].isin(edges['target'])]
     go_df = pd.read_parquet(os.path.join(data_dir, 'gos.parquet'), filters=[('taxid', '==', host)])
     pool = web_utils.filtered_pool(data_dir, (str(host),),
-                                   niche=web_utils.parasite_niche(config, parasite))
+                                   lifestyle=web_utils.parasite_lifestyle(config, parasite))
 
     return edges, annotation, go_df[go_df['#string_protein_id'].isin(pool)]
 

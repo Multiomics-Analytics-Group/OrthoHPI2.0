@@ -62,25 +62,25 @@ goes into the per-parasite targets (end of step 5). Proteins of a host without a
 Keeps the host proteins a parasite can reach, using DeepLoc 2 (Accurate)
 predictions from
 `data/deeploc/output_accurate/deeploc_output_accurate/<taxid>/results_*.csv`.
-The classes that count depend on the parasite's `niche` in `config.yml`
-(`main.DEEPLOC_NICHE_CLASSES`):
+The classes that count depend on the parasite's `lifestyle` in `config.yml`
+(`main.DEEPLOC_LIFESTYLE_CLASSES`):
 
 - extracellular: `P(Extracellular) > 0.617` or `P(Cell membrane) > 0.565`
 - intracellular: the same two, or `P(Cytoplasm) > 0.476` or
   `P(Nucleus) > 0.501`.
 
-The niche is a property of the parasite but the pool is per host. The filter
-narrows `valid_proteins[taxid]` to the union of the niches of the host's
-parasites, and returns `{niche: host proteins}`. A parasite without a valid
-`niche` is treated as extracellular.
+The lifestyle is a property of the parasite but the pool is per host. The filter
+narrows `valid_proteins[taxid]` to the union of the lifestyles of the host's
+parasites, and returns `{lifestyle: host proteins}`. A parasite without a valid
+`lifestyle` is treated as extracellular.
 
 `filters.parasite_targets` then combines the per-parasite parts of steps 4 and 5
 into `{parasite taxid: host proteins it can be predicted to bind}`: proteins of
-the hosts it infects, reached from its niche and expressed in a tissue it
+the hosts it infects, reached from its lifestyle and expressed in a tissue it
 infects. `homology.get_links` keeps a pair only if the host protein is in its
 parasite's set.
 
-`main.save_eligible_proteins` writes one `reachable_<niche>` column per niche
+`main.save_eligible_proteins` writes one `reachable_<lifestyle>` column per lifestyle
 to `eligible_proteins.parquet`. The app uses it as the enrichment background,
 so each parasite is tested against the host proteins it could reach.
 
@@ -223,7 +223,7 @@ parasites change.
 | File | Written by | One row per | Columns | Read by |
 |---|---|---|---|---|
 | `predictions.parquet` | `pipeline/main.py` (steps 7–8) | predicted host–parasite protein pair | `taxid1`/`source*` (parasite), `taxid2`/`target*` (host), `experimental_evidence_score`, `databases_evidence_score`, `weight`, `group1`, `group2`, `source_uniprot`, `target_uniprot` | the app and most scripts |
-| `eligible_proteins.parquet` | `pipeline/main.py` (step 5) | host or parasite protein left after steps 3–5 | `protein`, `name`, `taxid`, `reachable_<niche>` | app enrichment background, filter funnel, AlphaFold job scripts |
+| `eligible_proteins.parquet` | `pipeline/main.py` (step 5) | host or parasite protein left after steps 3–5 | `protein`, `name`, `taxid`, `reachable_<lifestyle>` | app enrichment background, filter funnel, AlphaFold job scripts |
 | `tissues_cell_types.parquet` | `pipeline/main.py` (step 6) | host protein, tissue and cell type (one row per tissue if no cell types) | `Gene`, `Tissue`, `Gene name`, `Cluster`, `Cell type`, `Read count`, `nCPM` | app tissue and cell-type views |
 | `gos.parquet` | `pipeline/go.py` (step 1) | protein and GO term, all species | `#string_protein_id`, `term`, `description`, `taxid` | app GO enrichment |
 | `go_ontology.parquet` | `pipeline/go.py` (step 1) | GO parent–child relation | `parent`, `child` | app GO enrichment |

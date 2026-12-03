@@ -170,7 +170,7 @@ def load_eligible_proteins(data_dir):
     return utils.read_parquet_file(input_file=eligible_file)
 
 
-def filtered_pool(data_dir, taxids, niche=None):
+def filtered_pool(data_dir, taxids, lifestyle=None):
     '''
     The proteins of these species that the pipeline had to work with: the ones that came
     through every filter, whether or not an interaction was predicted for them.
@@ -178,7 +178,7 @@ def filtered_pool(data_dir, taxids, niche=None):
     eligible = load_eligible_proteins(data_dir)
     if eligible is not None:
         rows = eligible['taxid'].isin(taxids)
-        column = niche_pool_column(niche)
+        column = lifestyle_pool_column(lifestyle)
         if column is not None and column in eligible.columns:
             rows = rows & eligible[column]
         return set(eligible.loc[rows, 'protein'])
@@ -190,7 +190,7 @@ def filtered_pool(data_dir, taxids, niche=None):
     return set(tissues.loc[tissues['Gene'].str.split('.').str[0].isin(taxids), 'Gene'])
 
 
-def go_background(data_dir, taxids, niche=None, descriptions=True):
+def go_background(data_dir, taxids, lifestyle=None, descriptions=True):
     '''
     The GO annotations an enrichment of these species is tested against: those of the
     proteins the network could have been drawn from (filtered_pool). Without
@@ -203,7 +203,7 @@ def go_background(data_dir, taxids, niche=None, descriptions=True):
     go_df = pd.read_parquet(f'{data_dir}/gos.parquet', columns=columns,
                             filters=[('taxid', 'in', species)])
     go_df = go_df[go_df['taxid'].isin(species)]
-    pool = filtered_pool(data_dir, tuple(str(t) for t in taxids), niche=niche)
+    pool = filtered_pool(data_dir, tuple(str(t) for t in taxids), lifestyle=lifestyle)
     # a directory carrying neither table is left on the proteome rather than emptied
     if pool:
         go_df = go_df[go_df['#string_protein_id'].isin(pool)]
@@ -375,12 +375,12 @@ LOCALISATION_COLORS = {EXTRACELLULAR: '#a6bddb', CELL_MEMBRANE: '#045a8d',
                        NOT_SURFACE: '#d9d9d9'}
 
 
-def niche_classes(niche):
+def lifestyle_classes(lifestyle):
     '''
     The classes a host protein of this parasite is read on: the four of HOST_CLASSES for
     a parasite with an intracellular stage, the surface pair for one without.
     '''
-    return HOST_CLASSES if niche == 'Intracellular' else SURFACE_CLASSES
+    return HOST_CLASSES if lifestyle == 'Intracellular' else SURFACE_CLASSES
 
 
 def classify_localisation(localisations, classes=HOST_CLASSES, multiple=SEVERAL):
@@ -404,52 +404,52 @@ def classify_localisation(localisations, classes=HOST_CLASSES, multiple=SEVERAL)
 
 # where a parasite sits relative to the host cell, i.e. which host proteins it can reach;
 # independent of `multicellular`
-UNKNOWN_NICHE = 'Unknown'
-NICHE_ORDER = ['Intracellular', 'Extracellular']
-# greys, so the niche is not read as a third categorical split beside the clades and the
+UNKNOWN_LIFESTYLE = 'Unknown'
+LIFESTYLE_ORDER = ['Intracellular', 'Extracellular']
+# greys, so the lifestyle is not read as a third categorical split beside the clades and the
 # DeepLoc classes
-NICHE_COLORS = {'Extracellular': '#c7c7c7', 'Intracellular': '#3d3d3d',
-                UNKNOWN_NICHE: '#f0f0f0'}
-NICHE_TITLE = 'intracellular / extracellular'
+LIFESTYLE_COLORS = {'Extracellular': '#c7c7c7', 'Intracellular': '#3d3d3d',
+                UNKNOWN_LIFESTYLE: '#f0f0f0'}
+LIFESTYLE_TITLE = 'intracellular / extracellular'
 
 
-def niche_rank(niche):
-    '''Where a niche sorts among the parasites of a group: NICHE_ORDER, then unknown.'''
-    return NICHE_ORDER.index(niche) if niche in NICHE_ORDER else len(NICHE_ORDER)
+def lifestyle_rank(lifestyle):
+    '''Where a lifestyle sorts among the parasites of a group: LIFESTYLE_ORDER, then unknown.'''
+    return LIFESTYLE_ORDER.index(lifestyle) if lifestyle in LIFESTYLE_ORDER else len(LIFESTYLE_ORDER)
 
 
-def parasite_niche(config, taxid):
+def parasite_lifestyle(config, taxid):
     '''
-    The niche config.yml records for one parasite, keyed by taxid rather than by label,
+    The lifestyle config.yml records for one parasite, keyed by taxid rather than by label,
     so a page holding predictions can look it up from the column they carry.
     '''
     parasite = config.get('parasites', {}).get(int(taxid), {})
 
-    return str(parasite.get('niche', '')).strip().lower() or None
+    return str(parasite.get('lifestyle', '')).strip().lower() or None
 
 
-def niche_pool_column(niche):
+def lifestyle_pool_column(lifestyle):
     '''
-    The eligible_proteins column holding the half of the pool a niche reaches, as
-    pipeline/main.py names it, or None where there is no niche to narrow by.
+    The eligible_proteins column holding the half of the pool a lifestyle reaches, as
+    pipeline/main.py names it, or None where there is no lifestyle to narrow by.
     '''
-    if not niche or str(niche).capitalize() not in NICHE_ORDER:
+    if not lifestyle or str(lifestyle).capitalize() not in LIFESTYLE_ORDER:
         return None
 
-    return f'reachable_{str(niche).strip().lower()}'
+    return f'reachable_{str(lifestyle).strip().lower()}'
 
 
-def get_niches(config):
+def get_lifestyles(config):
     '''
-    The niche of every parasite of the configuration, keyed by the label the predictions
+    The lifestyle of every parasite of the configuration, keyed by the label the predictions
     name it with, so a figure can annotate a column without reading the config itself.
     '''
-    niches = {}
+    lifestyles = {}
     for parasite in config.get('parasites', {}).values():
-        niche = str(parasite.get('niche', '')).capitalize()
-        niches[parasite['label']] = niche if niche in NICHE_ORDER else UNKNOWN_NICHE
+        lifestyle = str(parasite.get('lifestyle', '')).capitalize()
+        lifestyles[parasite['label']] = lifestyle if lifestyle in LIFESTYLE_ORDER else UNKNOWN_LIFESTYLE
 
-    return niches
+    return lifestyles
 
 
 # the host and parasite picked on the start page, by their config labels, which every

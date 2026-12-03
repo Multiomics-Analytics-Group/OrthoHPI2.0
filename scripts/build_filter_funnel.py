@@ -1,7 +1,7 @@
 '''
 Count how many proteins survive each stage of the pipeline, per host-parasite pair, and
 draw it as the two branches of the workflow figure. On the host side: proteome ->
-expressed in a tissue this parasite infects (TISSUES) -> put by DeepLoc where its niche
+expressed in a tissue this parasite infects (TISSUES) -> put by DeepLoc where its lifestyle
 reaches -> in a KOG group -> in a predicted interaction with this parasite. On the
 parasite side: proteome -> secreted or on the surface (DeepLoc) -> in a KOG group
 -> in a predicted interaction with this host. Writes paper/tables/funnel.csv (the counts)
@@ -42,12 +42,12 @@ STAGE_COLORS = {
     'kog': '#4a7fc1',
     'interactor': '#10315e',
 }
-# the host-side DeepLoc filter turns on the niche, so the rows are ordered by it; the
-# wider-reaching niche first, as in the workflow figure
-NICHE_ORDER = ['intracellular', 'extracellular']
-NICHE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
+# the host-side DeepLoc filter turns on the lifestyle, so the rows are ordered by it; the
+# wider-reaching lifestyle first, as in the workflow figure
+LIFESTYLE_ORDER = ['intracellular', 'extracellular']
+LIFESTYLE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
 # the colour strips left of a block, as (column, colours, offset in axes fractions)
-STRIPS = [('niche', NICHE_COLORS, -0.10), ('group', None, -0.05)]
+STRIPS = [('lifestyle', LIFESTYLE_COLORS, -0.10), ('group', None, -0.05)]
 STRIP_WIDTH = 0.025
 # the supplementary table: the columns of the counts under the names a reader needs,
 # in the order the figure draws the rows
@@ -56,7 +56,7 @@ SUPPLEMENTARY_COLUMNS = {
     'species': 'Parasite',
     'taxid': 'Parasite taxid',
     'group': 'Taxonomic group',
-    'niche': 'Niche in the host',
+    'lifestyle': 'Lifestyle',
     'host_proteome': 'Host proteins: STRING proteome',
     'host_tissue': 'Host proteins: expressed in an infected tissue',
     'host_localization': 'Host proteins: in a reachable localisation',
@@ -78,7 +78,7 @@ COLUMN_GAP, NAME_GAP, BLOCK_GAP = 0.35, 1.05, 4
 
 def load(config_file, data_dir):
     '''Everything the counts read: the proteomes, per host protein its infected-tissue
-    labels and the niches reaching it, the eligible pool, which proteins sit in a
+    labels and the lifestyles reaching it, the eligible pool, which proteins sit in a
     KOG group, and the predictions.'''
     downloads = os.path.join(data_dir, 'downloads')
     print("Getting proteins...")
@@ -91,7 +91,7 @@ def load(config_file, data_dir):
     reachable = filters.apply_deeploc_filter(
         config_file=config_file, valid_proteins=copy.deepcopy(proteins),
         deeploc_dir=os.path.join(data_dir, main.DEEPLOC_ACCURATE_DIR),
-        niche_cutoffs=main.DEEPLOC_NICHE_CUTOFFS, default_niche=main.DEEPLOC_DEFAULT_NICHE)
+        lifestyle_cutoffs=main.DEEPLOC_LIFESTYLE_CUTOFFS, default_lifestyle=main.DEEPLOC_DEFAULT_LIFESTYLE)
 
     # eligible_proteins.parquet holds what the secretome, tissue and DeepLoc filters left
     eligible = pd.read_parquet(os.path.join(data_dir, 'eligible_proteins.parquet'))
@@ -115,10 +115,10 @@ def count_pairs(config, data):
     proteins, tissues, reachable, eligible, in_kog, predictions = data
     group_order = list(config['parasite_groups'])
     hosts = {t: h['label'].split('(')[1].rstrip(')') for t, h in config['hosts'].items()}
-    # niche first, so that the host side's two regimes sit together; congeners share a
-    # niche, so ordering by group and name within it keeps them adjacent as before
+    # lifestyle first, so that the host side's two regimes sit together; congeners share a
+    # lifestyle, so ordering by group and name within it keeps them adjacent as before
     def order(item):
-        return (NICHE_ORDER.index(item[1]['niche']), group_order.index(item[1]['group']),
+        return (LIFESTYLE_ORDER.index(item[1]['lifestyle']), group_order.index(item[1]['group']),
                 item[1]['label'])
 
     rows = []
@@ -129,11 +129,11 @@ def count_pairs(config, data):
                 continue
             labels = {config['tissues'][t] for t in parasite['tissues']}
             expressed = {p for p, ts in tissues.items() if p.startswith(prefix) and labels & set(ts)}
-            reach = expressed & reachable[parasite['niche']]
+            reach = expressed & reachable[parasite['lifestyle']]
             pool = set(eligible.loc[eligible['taxid'] == taxid, 'protein'])
             edges = predictions[(predictions['taxid1'] == str(taxid)) & (predictions['taxid2'] == str(host))]
             rows.append({'host': host_name, 'taxid': taxid, 'species': parasite['label'],
-                         'group': parasite['group'], 'niche': parasite['niche'],
+                         'group': parasite['group'], 'lifestyle': parasite['lifestyle'],
                          'host_proteome': len(proteins[host]), 'host_tissue': len(expressed),
                          'host_localization': len(reach), 'host_kog': len(reach & in_kog),
                          'host_interactor': edges['target'].nunique(),
@@ -185,9 +185,9 @@ def draw_side(ax, rows, side, stages, mirrored, limit=None):
 
 
 def add_strips(ax, rows, group_colors):
-    '''Left of the bars, one colour strip per kind: the niche outermost, the taxonomic
+    '''Left of the bars, one colour strip per kind: the lifestyle outermost, the taxonomic
     group beside it. A strip spans a run of neighbouring rows sharing a value, so a
-    group split across the two niches gets a strip in each.'''
+    group split across the two lifestyles gets a strip in each.'''
     for column, colors, offset in STRIPS:
         colors = colors or group_colors
         values = list(rows[column])
@@ -203,7 +203,7 @@ def add_strips(ax, rows, group_colors):
 def draw_block(fig, rows, group_colors, x, y_top, row, width, limits):
     '''One host's pairs as a butterfly: the host bars growing left and the parasite
     bars growing right of the parasite names, which sit in the gap between them, and
-    the niche and group strips down the far left. Returns the pair of axes.'''
+    the lifestyle and group strips down the far left. Returns the pair of axes.'''
     height = max(len(rows), MIN_BLOCK) * row
     bar_width = (width - NAME_GAP) / 2
     figure_width, figure_height = fig.get_size_inches()
@@ -262,8 +262,8 @@ def draw(table, group_colors, output_stem, linear=False):
                bbox_to_anchor=(LEFT / figure_style.WIDTH, 0.995), handlelength=1.2,
                alignment='left', title_fontsize=figure_style.FONT)
     figure_style.stack_legends(fig, left=LEFT / figure_style.WIDTH, blocks=[
-        ('Parasite niche in the host',
-         [Patch(color=NICHE_COLORS[niche], label=niche) for niche in NICHE_ORDER]),
+        ('Parasite lifestyle',
+         [Patch(color=LIFESTYLE_COLORS[lifestyle], label=lifestyle) for lifestyle in LIFESTYLE_ORDER]),
         ('Taxonomic group', [Patch(color=color, label=group) for group, color in group_colors.items()])])
     for extension in ('svg', 'png'):
         fig.savefig(f'{output_stem}.{extension}', dpi=300)

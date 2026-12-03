@@ -15,7 +15,7 @@ import utils
 
 # the DeepLoc results directory the pipeline filters on, relative to the data directory
 DEEPLOC_ACCURATE_DIR = os.path.join('deeploc', 'output_accurate', 'deeploc_output_accurate')
-# the four classes the host filter reads (pipeline/main.py DEEPLOC_NICHE_CLASSES) and the
+# the four classes the host filter reads (pipeline/main.py DEEPLOC_LIFESTYLE_CLASSES) and the
 # three text columns
 COLUMNS = {'Protein_ID': 'protein', 'Localizations': 'localizations', 'Signals': 'signals',
            'Membrane types': 'membrane_types', 'Extracellular': 'extracellular',

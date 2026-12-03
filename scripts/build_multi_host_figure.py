@@ -41,7 +41,7 @@ SOME_HOSTS_COLOR = '#b4b4b4'
 
 
 def host_pools(config_file, data_dir):
-    '''Per host protein: the infected-tissue labels it is expressed in, and the niches
+    '''Per host protein: the infected-tissue labels it is expressed in, and the lifestyles
     that reach it, straight from the TISSUES and DeepLoc files the pipeline reads.'''
     proteins = main.get_proteins(config_file)
     print("Applying the tissue filter...")
@@ -52,7 +52,7 @@ def host_pools(config_file, data_dir):
     reachable = filters.apply_deeploc_filter(
         config_file=config_file, valid_proteins=copy.deepcopy(proteins),
         deeploc_dir=os.path.join(data_dir, main.DEEPLOC_ACCURATE_DIR),
-        niche_cutoffs=main.DEEPLOC_NICHE_CUTOFFS, default_niche=main.DEEPLOC_DEFAULT_NICHE)
+        lifestyle_cutoffs=main.DEEPLOC_LIFESTYLE_CUTOFFS, default_lifestyle=main.DEEPLOC_DEFAULT_LIFESTYLE)
 
     return tissues, reachable
 
@@ -84,7 +84,7 @@ def why_missing(link, host, parasite, members, tissues, reachable):
     expressed = {p for p in proteins if parasite['tissue_labels'] & set(tissues.get(p, []))}
     if not expressed:
         return 'not expressed'
-    if not expressed & reachable[parasite['niche']]:
+    if not expressed & reachable[parasite['lifestyle']]:
         return 'out of reach'
     raise RuntimeError(f'link {link.Index} passes every filter in host {host} but was not '
                        'transferred there; the comparison no longer matches the pipeline')

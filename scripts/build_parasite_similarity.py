@@ -1,12 +1,12 @@
 '''
 How alike the predicted interactomes of the parasites of one host are: the Jaccard
 similarity of the host proteins each pair of parasites reaches, drawn as the heatmap of
-the "Parasites of a host" page, with the taxonomic group and niche strips along both
-axes and the parasites ordered by niche, then group, then name (or group first, with
---order-by group), so the two niches read as blocks. Writes
+the "Parasites of a host" page, with the taxonomic group and lifestyle strips along both
+axes and the parasites ordered by lifestyle, then group, then name (or group first, with
+--order-by group), so the two lifestyles read as blocks. Writes
 paper/figures/parasite_similarity.svg/.png, the matrix to
 paper/tables/parasite_similarity.csv and, for the text, the median similarity within
-and between genera, taxonomic groups, niches and organisations to
+and between genera, taxonomic groups, lifestyles and organisations to
 paper/tables/parasite_similarity_medians.csv.
 '''
 import argparse
@@ -26,8 +26,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import utils
 from scripts import figure_style
 
-NICHE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
-NICHE_ORDER = ['intracellular', 'extracellular']
+LIFESTYLE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
+LIFESTYLE_ORDER = ['intracellular', 'extracellular']
 # the scale of the app's heatmap
 SCALE = ['#ffffff', '#deebf7', '#9ecae1', '#6baed6', '#3182bd', '#08519c']
 DIAGONAL_COLOR = '#d9d9d9'
@@ -43,9 +43,9 @@ def interactors(config, predictions, host, order_by):
 
     def rank(taxid):
         parasite = parasites[taxid]
-        group, niche = group_order.index(parasite['group']), NICHE_ORDER.index(parasite['niche'])
-        return ((niche, group, parasite['label']) if order_by == 'niche'
-                else (group, niche, parasite['label']))
+        group, lifestyle = group_order.index(parasite['group']), LIFESTYLE_ORDER.index(parasite['lifestyle'])
+        return ((lifestyle, group, parasite['label']) if order_by == 'lifestyle'
+                else (group, lifestyle, parasite['label']))
 
     return {taxid: targets[taxid] for taxid in sorted(targets, key=rank)}
 
@@ -71,7 +71,7 @@ def medians(config, similarity):
             'similarity': similarity.loc[a, b],
             'genus': pa['label'].split()[0] == pb['label'].split()[0],
             'taxonomic group': pa['group'] == pb['group'],
-            'niche': pa['niche'] == pb['niche'],
+            'lifestyle': pa['lifestyle'] == pb['lifestyle'],
             'organisation': bool(pa.get('multicellular')) == bool(pb.get('multicellular'))})
     pairs = pd.DataFrame(rows)
     table = pd.DataFrame({
@@ -112,12 +112,12 @@ def draw(config, similarity, output_stem):
     ax.grid(which='minor', color='white', linewidth=0.4)
     ax.tick_params(which='minor', length=0)
 
-    # the group and niche strips beside the rows and above the columns, a cell clear of
+    # the group and lifestyle strips beside the rows and above the columns, a cell clear of
     # the matrix, so both axes visibly carry the same list in the same order
     strip = 0.8
     for i, t in enumerate(taxids):
         p = parasites[t]
-        for offset, color in ((0, taxon_colors[p['group']]), (1, NICHE_COLORS[p['niche']])):
+        for offset, color in ((0, taxon_colors[p['group']]), (1, LIFESTYLE_COLORS[p['lifestyle']])):
             start = -1.5 - strip - offset * strip * 1.1
             ax.add_patch(Rectangle((start, i - 0.5), strip * 0.9, 1, color=color,
                                    linewidth=0, clip_on=False))
@@ -136,8 +136,8 @@ def draw(config, similarity, output_stem):
 
     groups = [Patch(color=color, label=group) for group, color in taxon_colors.items()
               if any(parasites[t]['group'] == group for t in taxids)]
-    niches = [Patch(color=color, label=niche) for niche, color in NICHE_COLORS.items()]
-    legends = figure_style.stack_legends(fig, left=0.2, blocks=[('Taxonomic group', groups), ('Niche', niches)])
+    lifestyles = [Patch(color=color, label=lifestyle) for lifestyle, color in LIFESTYLE_COLORS.items()]
+    legends = figure_style.stack_legends(fig, left=0.2, blocks=[('Taxonomic group', groups), ('Lifestyle', lifestyles)])
     fig.subplots_adjust(left=0.2, right=0.9, top=0.82, bottom=(legends + 0.1) / fig.get_figheight())
     for extension in ('svg', 'png'):
         fig.savefig(f'{output_stem}.{extension}', dpi=300)
@@ -150,7 +150,7 @@ if __name__ == '__main__':
     parser.add_argument('--config', default='config.yml')
     parser.add_argument('--data-dir', default='data')
     parser.add_argument('--host', type=int, default=9606, help='host taxid (default: human)')
-    parser.add_argument('--order-by', choices=['group', 'niche'], default='niche',
+    parser.add_argument('--order-by', choices=['group', 'lifestyle'], default='lifestyle',
                         help='the annotation the parasites are ordered by first')
     parser.add_argument('--table', default='paper/tables/parasite_similarity.csv')
     parser.add_argument('--medians', default='paper/tables/parasite_similarity_medians.csv')

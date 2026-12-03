@@ -2,7 +2,7 @@
 The DeepLoc 2 probabilities of every protein a localization filter decided on, kept or
 not, so the cut-off is seen against the whole distribution it cuts. Host proteins: one
 panel per class, a violin per host over the proteins expressed in a tissue infected by
-one of its parasites whose niche reads that class (the tissue filter comes first, so
+one of its parasites whose lifestyle reads that class (the tissue filter comes first, so
 these are the proteins the threshold decides on). Parasite proteins: the whole proteome
 of each parasite, on extracellular, and on cell membrane for the unicellular parasites,
 the secretome filter reading that class for them alone. The part of a violin over the
@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import utils
 from pipeline import filters, main
 from scripts import figure_style
-from scripts.build_deeploc_figure import CLASS_COLORS, NICHE_COLORS, SURFACE
+from scripts.build_deeploc_figure import CLASS_COLORS, LIFESTYLE_COLORS, SURFACE
 
 # how far either side of a cut-off counts as near it in the table
 MARGIN = 0.05
@@ -58,7 +58,7 @@ def host_pools(config_file, config, data_dir):
             pool = set()
             for taxid, parasite in config['parasites'].items():
                 if host_taxid in parasite['hosts'] and \
-                        surface_class in main.DEEPLOC_NICHE_CLASSES[parasite['niche']]:
+                        surface_class in main.DEEPLOC_LIFESTYLE_CLASSES[parasite['lifestyle']]:
                     pool |= {p for p in infected[int(taxid)] if p.startswith(prefix)}
             pools[(name, surface_class)] = deeploc.loc[deeploc.index.isin(pool), surface_class]
 
@@ -67,11 +67,11 @@ def host_pools(config_file, config, data_dir):
 
 def parasite_pools(config, data_dir):
     '''{(parasite, class): probabilities of its whole proteome}, on extracellular for
-    every parasite and cell membrane for the unicellular ones; parasites by niche, group
+    every parasite and cell membrane for the unicellular ones; parasites by lifestyle, group
     then name.'''
     groups = list(config['parasite_groups'])
     ordered = sorted(config['parasites'].items(),
-                     key=lambda item: (list(NICHE_COLORS).index(item[1]['niche']),
+                     key=lambda item: (list(LIFESTYLE_COLORS).index(item[1]['lifestyle']),
                                        groups.index(item[1]['group']),
                                        item[1]['label']))
     pools = {}
@@ -174,8 +174,8 @@ def draw_parasites(config, pools, output_stem):
         for i, name in enumerate(names):
             parasite = by_label[name]
             draw_violin(ax, pools[(name, surface_class)], i, taxon_colors[parasite['group']], cutoff)
-            # the group and niche strips beside the names
-            for offset, color in ((0, taxon_colors[parasite['group']]), (1, NICHE_COLORS[parasite['niche']])):
+            # the group and lifestyle strips beside the names
+            for offset, color in ((0, taxon_colors[parasite['group']]), (1, LIFESTYLE_COLORS[parasite['lifestyle']])):
                 ax.add_patch(Rectangle((-0.8 - 0.035 * offset, i - 0.4), 0.022, 0.8, color=color,
                                        linewidth=0, clip_on=False, transform=ax.get_yaxis_transform()))
         style_axis(ax, cutoff, len(names))
@@ -186,7 +186,7 @@ def draw_parasites(config, pools, output_stem):
 
     figure_style.stack_legends(fig, left=0.19, blocks=[
         ('Taxonomic group', [Patch(color=c, label=g) for g, c in taxon_colors.items()]),
-        ('Niche', [Patch(color=c, label=niche) for niche, c in NICHE_COLORS.items()])])
+        ('Lifestyle', [Patch(color=c, label=lifestyle) for lifestyle, c in LIFESTYLE_COLORS.items()])])
     for extension in ('svg', 'png'):
         fig.savefig(f'{output_stem}.{extension}', dpi=300)
     plt.close(fig)

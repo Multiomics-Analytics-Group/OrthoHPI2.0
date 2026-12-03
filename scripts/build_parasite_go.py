@@ -2,7 +2,7 @@
 The host processes the parasites of one host reach. For each parasite, the GO biological
 processes over-represented among its predicted host interactors are tested as the app
 tests them: one-sided Fisher's exact test against the host proteins of the parasite's
-niche the pipeline passed (web_utils.go_background), Benjamini-Hochberg corrected. Each
+lifestyle the pipeline passed (web_utils.go_background), Benjamini-Hochberg corrected. Each
 parasite contributes its most significant processes as rows, skipping a process whose
 host proteins largely repeat one already shown, and the rows are clustered by the
 parasites they are enriched for.
@@ -29,14 +29,14 @@ import utils
 import web_utils
 from scripts import figure_style
 
-NICHE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
+LIFESTYLE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
 # the colour ramp of the app's enrichment figures
 GO_SEQUENTIAL = ['#bcdcec', '#7fc0dd', '#3f9fca', '#2b8cbe', '#12587d', '#08324a']
 # process names wrap onto lines of at most this many characters
 LABEL_CHARS = 44
 # the left margin, a figure fraction, that the wrapped names take
 LEFT = 0.37
-# how a process that cannot be tested in a niche is drawn
+# how a process that cannot be tested in a lifestyle is drawn
 UNTESTED = {'facecolor': '#f0f0f0', 'edgecolor': '#c4c4c4', 'hatch': '////', 'linewidth': 0}
 # the rows a block's title takes above the block
 BLOCK_GAP = 1.4
@@ -48,14 +48,14 @@ def enrich(config, data_dir, predictions, host, min_score):
                         & (predictions['weight'].astype(float) >= min_score)]
     backgrounds, tests = {}, []
     for taxid, rows in edges.groupby('taxid1'):
-        niche = web_utils.parasite_niche(config, taxid)
-        if niche not in backgrounds:
-            backgrounds[niche] = web_utils.go_background(data_dir, (str(host),), niche)
-        test = utils.calculate_enrichment(set(rows['target']), backgrounds[niche])
+        lifestyle = web_utils.parasite_lifestyle(config, taxid)
+        if lifestyle not in backgrounds:
+            backgrounds[lifestyle] = web_utils.go_background(data_dir, (str(host),), lifestyle)
+        test = utils.calculate_enrichment(set(rows['target']), backgrounds[lifestyle])
         if not test.empty:
             tests.append(test.drop(columns=['B', 'C', 'D'])
                          .rename(columns={'A': 'n_proteins'})
-                         .assign(taxid=int(taxid), niche=niche))
+                         .assign(taxid=int(taxid), lifestyle=lifestyle))
 
     return pd.concat(tests, ignore_index=True), backgrounds
 
@@ -91,10 +91,10 @@ def draw(config, enriched, rows, columns, backgrounds, output_stem, blocks=()):
     points = ax.scatter([col_of[t] for t in dots['taxid']], [y_of[r] for r in dots['go_id']],
                         s=size(dots['n_proteins'].clip(upper=60)), c=dots['log_odds'],
                         cmap=cmap, norm=norm, linewidths=0, zorder=3)
-    # a process outside the term size limits in a niche's pool cannot be enriched there
-    for niche, background in backgrounds.items():
+    # a process outside the term size limits in a lifestyle's pool cannot be enriched there
+    for lifestyle, background in backgrounds.items():
         testable = set(utils.testable_terms(utils.prepare_go_background(background)))
-        own = [col_of[t] for t in columns if parasites[t]['niche'] == niche]
+        own = [col_of[t] for t in columns if parasites[t]['lifestyle'] == lifestyle]
         for row in rows:
             if row not in testable:
                 ax.add_patch(Rectangle((min(own) - 0.5, y_of[row] - 0.5), max(own) - min(own) + 1, 1,
@@ -115,28 +115,28 @@ def draw(config, enriched, rows, columns, backgrounds, output_stem, blocks=()):
     for title, y in titles:
         ax.text(-0.9, y, title, ha='right', va='center', fontweight='bold', clip_on=False)
 
-    # two strips over the columns: niche, then taxonomic group
+    # two strips over the columns: lifestyle, then taxonomic group
     strip = 0.55
     for i, t in enumerate(columns):
         p = parasites[t]
         ax.add_patch(Rectangle((i - 0.5, -0.6 - 2 * strip), 1, strip * 0.8,
-                               color=NICHE_COLORS[p['niche']], linewidth=0, clip_on=False))
+                               color=LIFESTYLE_COLORS[p['lifestyle']], linewidth=0, clip_on=False))
         ax.add_patch(Rectangle((i - 0.5, -0.6 - strip), 1, strip * 0.8,
                                color=taxon_colors[p['group']], linewidth=0, clip_on=False))
     ax.tick_params(axis='x', pad=2 + 2 * strip * figure_style.DENSE_ROW * 72)
 
     groups = [Patch(color=color, label=group) for group, color in taxon_colors.items()
               if any(parasites[t]['group'] == group for t in columns)]
-    niches = [Patch(color=color, label=niche) for niche, color in NICHE_COLORS.items()]
+    lifestyles = [Patch(color=color, label=lifestyle) for lifestyle, color in LIFESTYLE_COLORS.items()]
     sizes = [Line2D([], [], linestyle='', marker='o', color='#7fc0dd',
                     markersize=np.sqrt(size(n)), label=str(n)) for n in (5, 20, 60)]
     # the keys take the full width: the colour key sits beside the taxonomic groups and
-    # the size key under it, beside the niches
+    # the size key under it, beside the lifestyles
     legends = figure_style.stack_legends(fig, left=0.01, blocks=[
-        ('Taxonomic group', groups), ('Niche', niches)])
+        ('Taxonomic group', groups), ('Lifestyle', lifestyles)])
     height = fig.get_figheight()
     fig.legend(handles=[Patch(label='Term size outside the limits', **UNTESTED)],
-               title='Not testable in this niche', loc='lower left', frameon=False, handlelength=0.9,
+               title='Not testable in this lifestyle', loc='lower left', frameon=False, handlelength=0.9,
                alignment='left', bbox_to_anchor=(0.33, 0.02 / height),
                title_fontsize=figure_style.FONT)
     fig.legend(handles=sizes, title='Annotated host proteins', loc='lower left',
@@ -177,9 +177,9 @@ if __name__ == '__main__':
                                  args.min_score)
     enriched = tested[tested['fdr_bh'] <= args.fdr]
     parasites = config['parasites']
-    # by niche, then taxonomic group, then name, as the similarity figure orders them
+    # by lifestyle, then taxonomic group, then name, as the similarity figure orders them
     columns = sorted(enriched['taxid'].unique(),
-                     key=lambda t: (list(NICHE_COLORS).index(parasites[t]['niche']),
+                     key=lambda t: (list(LIFESTYLE_COLORS).index(parasites[t]['lifestyle']),
                                     list(config['parasite_groups']).index(parasites[t]['group']),
                                     parasites[t]['label']))
     members = utils.go_term_members(backgrounds.values())
@@ -190,7 +190,7 @@ if __name__ == '__main__':
 
     table = enriched.assign(parasite=enriched['taxid'].map(lambda t: parasites[t]['label']),
                             in_figure=enriched['go_id'].isin(rows))
-    table[['parasite', 'taxid', 'niche', 'go_id', 'go_term', 'n_proteins', 'odds_ratio',
+    table[['parasite', 'taxid', 'lifestyle', 'go_id', 'go_term', 'n_proteins', 'odds_ratio',
            'p_value', 'fdr_bh', 'in_figure', 'nodes']].to_csv(args.table, index=False)
     print(f"Wrote {args.table}: {len(table)} enriched processes over {len(columns)} "
           f"parasites, {table['go_id'].nunique()} distinct")

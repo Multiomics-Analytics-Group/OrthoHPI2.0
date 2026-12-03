@@ -1,4 +1,4 @@
-host,taxid,species,group,niche,host_proteome,host_tissue,host_localization,host_kog,host_interactor,parasite_proteome,parasite_localization,parasite_kog,parasite_interactor,edges
+host,taxid,species,group,lifestyle,host_proteome,host_tissue,host_localization,host_kog,host_interactor,parasite_proteome,parasite_localization,parasite_kog,parasite_interactor,edges
 human,45882,Trichinella britovi,Nematoda,intracellular,19699,15454,13042,10988,801,15466,1202,620,82,3050
 human,6335,Trichinella nativa,Nematoda,intracellular,19699,15454,13042,10988,766,13202,1048,562,73,2364
 human,6336,Trichinella nelsoni,Nematoda,intracellular,19699,15454,13042,10988,769,13005,989,504,63,1542

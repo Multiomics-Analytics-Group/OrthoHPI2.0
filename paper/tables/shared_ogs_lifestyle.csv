@@ -1,4 +1,4 @@
-niche,orthologous_group,parasites,genera,genera_without_largest,largest_parasite_group,other_niche_genera,parasite_groups,host_proteins,interactions,symbols
+lifestyle,orthologous_group,parasites,genera,genera_without_largest,largest_parasite_group,other_lifestyle_genera,parasite_groups,host_proteins,interactions,symbols
 extracellular,KOG1226,26,21,21,KOG3509,4,8,9,1944,"ITGB1, ITGB2, ITGB3, ITGB4, ITGB5, ITGB6, ITGB7, ITGB8, ITGBL1"
 extracellular,KOG3540,25,20,20,KOG4160,4,7,4,894,"APLP1, APLP2, APP, PODXL2"
 extracellular,KOG4338,24,19,19,KOG4160,2,6,2,446,"APOB, LOC400499"

@@ -223,8 +223,8 @@ def main():
     args.cache.mkdir(parents=True, exist_ok=True)
 
     config = yaml.safe_load((ROOT / "config.yml").read_text())
-    niches = {
-        str(t): str(c.get("niche", "")).strip().lower()
+    lifestyles = {
+        str(t): str(c.get("lifestyle", "")).strip().lower()
         for t, c in config["parasites"].items()
     }
     proteomes = Proteomes()
@@ -238,14 +238,14 @@ def main():
     predictions = pd.read_parquet(ROOT / "data" / "predictions.parquet")
     # The proteins that reached the transfer step, to tell a protein the filters
     # removed from one they kept but could not transfer an interaction to. A
-    # parasite protein carries both niche columns, so membership is enough for it;
-    # a host protein counts only in the half of the pool its parasite's niche reaches.
+    # parasite protein carries both lifestyle columns, so membership is enough for it;
+    # a host protein counts only in the half of the pool its parasite's lifestyle reaches.
     eligible = pd.read_parquet(ROOT / "data" / "eligible_proteins.parquet")
     eligible_ids = set(eligible.protein)
     reachable = {
-        niche: set(eligible.protein[eligible[f"reachable_{niche}"]])
-        for niche in ("intracellular", "extracellular")
-        if f"reachable_{niche}" in eligible.columns
+        lifestyle: set(eligible.protein[eligible[f"reachable_{lifestyle}"]])
+        for lifestyle in ("intracellular", "extracellular")
+        if f"reachable_{lifestyle}" in eligible.columns
     }
     # The orthologous groups of each STRING id, for the group-level comparison.
     groups = {}
@@ -275,7 +275,7 @@ def main():
         host_ids = proteomes.resolve(row.host_taxid, row.host_acc, row.host_names)
         pgroups = {g for i in parasite_ids for g in groups.get(i, ())}
         hgroups = {g for i in host_ids for g in groups.get(i, ())}
-        host_pool = reachable.get(niches.get(str(row.parasite_taxid)), eligible_ids)
+        host_pool = reachable.get(lifestyles.get(str(row.parasite_taxid)), eligible_ids)
         return pd.Series(
             {
                 "parasite_string": ";".join(sorted(parasite_ids)),

@@ -24,10 +24,10 @@ UNKNOWN_COLOR = '#999999'
 # columns are sized as if every host had at least this many parasites, so a two-parasite
 # host still fits its labels
 MIN_COLUMN = 4
-# caption of the niche strips under the columns
+# caption of the lifestyle strips under the columns
 INTRACELLULAR_NOTE = ('A parasite with an intracellular stage in the host counts as '
                       'intracellular, since the reach of that stage is the wider of the two.')
-NICHE_STRIP = ('The strip below the columns indicates whether the parasite lives inside a '
+LIFESTYLE_STRIP = ('The strip below the columns indicates whether the parasite lives inside a '
                'host cell or outside one. ' + INTRACELLULAR_NOTE)
 # and of the counts figure, which carries the taxonomic group as well
 BANDS_STRIP = ('The upper strip below the columns indicates the taxonomic group of the '
@@ -87,9 +87,9 @@ OVERLAP_SIDE = 640
 # the parasite and its hosts close every order, so a parasite or genus stays together
 # outside the host order
 OVERLAP_ORDERS = {
-    web_utils.NICHE_TITLE: ['niche_rank', 'group_rank', 'taxid1_label', 'host_rank'],
-    'taxonomic group': ['group_rank', 'niche_rank', 'taxid1_label', 'host_rank'],
-    'host': ['host_rank', 'niche_rank', 'group_rank', 'taxid1_label']}
+    web_utils.LIFESTYLE_TITLE: ['lifestyle_rank', 'group_rank', 'taxid1_label', 'host_rank'],
+    'taxonomic group': ['group_rank', 'lifestyle_rank', 'taxid1_label', 'host_rank'],
+    'host': ['host_rank', 'lifestyle_rank', 'group_rank', 'taxid1_label']}
 # the five numbers a box is drawn from
 BOX_QUANTILES = [0, 0.25, 0.5, 0.75, 1]
 
@@ -153,12 +153,12 @@ def get_overview_predictions(data_dir, config):
     df = pd.concat(frames, ignore_index=True)
 
     df['group'] = df['taxid1_label'].map(lambda p: groups.get(p, UNKNOWN_GROUP))
-    # the order of the paper's figures: niche, then taxonomic group as configured, then
+    # the order of the paper's figures: lifestyle, then taxonomic group as configured, then
     # name, unclassified last
     df['group_rank'] = df['group'].map(lambda g: order.get(g, len(order)))
     df['name'] = df['taxid1_label']
-    df['niche'] = df['taxid1_label'].map(web_utils.get_niches(config)).fillna(
-        web_utils.UNKNOWN_NICHE)
+    df['lifestyle'] = df['taxid1_label'].map(web_utils.get_lifestyles(config)).fillna(
+        web_utils.UNKNOWN_LIFESTYLE)
 
     return df
 
@@ -175,8 +175,8 @@ def host_columns(df, width, bands=0, band_height=BAND_HEIGHT):
         host_df = df[df['host'] == host]
         parasites = host_df[['taxid1_label', 'name', 'group_rank']].drop_duplicates(
             'taxid1_label')
-        parasites['niche_rank'] = parasites.index.map(host_df['niche']).map(web_utils.niche_rank)
-        parasites = parasites.sort_values(by=['niche_rank', 'group_rank', 'taxid1_label'],
+        parasites['lifestyle_rank'] = parasites.index.map(host_df['lifestyle']).map(web_utils.lifestyle_rank)
+        parasites = parasites.sort_values(by=['lifestyle_rank', 'group_rank', 'taxid1_label'],
                                           kind='stable')
         hosts.append((host, host_df, parasites['name'].tolist()))
 
@@ -209,7 +209,7 @@ def add_band(figure, hosts, field, palette, labelled, row=2, legend='legend2',
              unknown=UNKNOWN_COLOR):
     '''
     A strip under each column saying one thing about each parasite of it -- the
-    taxonomic group it belongs to, the niche it occupies -- one segment per parasite in
+    taxonomic group it belongs to, the lifestyle it occupies -- one segment per parasite in
     the colour the palette gives that value.
     '''
     for column, (host, host_df, names) in enumerate(hosts, start=1):
@@ -249,14 +249,14 @@ def stack_bands(figure, upper=2, lower=3):
                                 figure.get_subplot(1, 1).yaxis.domain[1]], row=1)
 
 
-def add_group_and_niche_bands(figure, hosts, palette):
+def add_group_and_lifestyle_bands(figure, hosts, palette):
     '''
     Two strips under each column for the figure whose bars are split by localization:
-    the taxonomic group of each parasite, and under it its niche.
+    the taxonomic group of each parasite, and under it its lifestyle.
     '''
     add_band(figure, hosts, 'group', palette, set(), row=2, legend='legend2')
-    add_band(figure, hosts, 'niche', web_utils.NICHE_COLORS, set(), row=3, legend='legend3',
-             unknown=web_utils.NICHE_COLORS[web_utils.UNKNOWN_NICHE])
+    add_band(figure, hosts, 'lifestyle', web_utils.LIFESTYLE_COLORS, set(), row=3, legend='legend3',
+             unknown=web_utils.LIFESTYLE_COLORS[web_utils.UNKNOWN_LIFESTYLE])
     stack_bands(figure)
     figure.update_layout(height=520, margin=dict(t=175),
                          legend=dict(y=1.42, title_text='DeepLoc',
@@ -265,7 +265,7 @@ def add_group_and_niche_bands(figure, hosts, palette):
                                       title_text='taxonomic group',
                                       title_font=dict(size=11), font=dict(size=11)),
                          legend3=dict(orientation='h', yanchor='bottom', y=1.14, x=0,
-                                      title_text=web_utils.NICHE_TITLE,
+                                      title_text=web_utils.LIFESTYLE_TITLE,
                                       title_font=dict(size=11), font=dict(size=11)))
     # the names belong under the strips
     figure.update_xaxes(showticklabels=False, row=1)
@@ -275,20 +275,20 @@ def add_group_and_niche_bands(figure, hosts, palette):
     figure.update_yaxes(automargin=True, row=1, col=1)
 
 
-def add_niche_band(figure, hosts, labelled):
+def add_lifestyle_band(figure, hosts, labelled):
     '''
-    The strip of niche under each column -- whether the parasite sits inside a host cell
+    The strip of lifestyle under each column -- whether the parasite sits inside a host cell
     or outside it -- and the two legends a figure needs once it carries one, the colours
     of the bars above and the colours of the strip below being two keys to two different
     parts of it.
     '''
-    add_band(figure, hosts, 'niche', web_utils.NICHE_COLORS, labelled,
-             unknown=web_utils.NICHE_COLORS[web_utils.UNKNOWN_NICHE])
+    add_band(figure, hosts, 'lifestyle', web_utils.LIFESTYLE_COLORS, labelled,
+             unknown=web_utils.LIFESTYLE_COLORS[web_utils.UNKNOWN_LIFESTYLE])
     figure.update_layout(margin=dict(t=125),
                          legend=dict(y=1.28, title_text='taxonomic group',
                                      title_font=dict(size=11)),
                          legend2=dict(orientation='h', yanchor='bottom', y=1.14, x=0,
-                                      title_text=web_utils.NICHE_TITLE,
+                                      title_text=web_utils.LIFESTYLE_TITLE,
                                       title_font=dict(size=11), font=dict(size=11)))
     # the names belong under the strip, and the room they need is taken off the figure
     # rather than the margin
@@ -322,9 +322,9 @@ def classify_side(df, side):
                                                web_utils.BOTH_SURFACE)
 
     surface = pd.Series(web_utils.NOT_SURFACE, index=df.index)
-    for niche, rows in df.groupby('niche'):
+    for lifestyle, rows in df.groupby('lifestyle'):
         surface.loc[rows.index] = web_utils.classify_localisation(
-            rows, web_utils.niche_classes(niche), web_utils.SEVERAL)
+            rows, web_utils.lifestyle_classes(lifestyle), web_utils.SEVERAL)
 
     return surface
 
@@ -373,8 +373,8 @@ def get_interactor_proteins(data_dir, config, side):
     df['group'] = df['taxid1_label'].map(lambda p: groups.get(p, UNKNOWN_GROUP))
     df['group_rank'] = df['group'].map(lambda g: order.get(g, len(order)))
     df['name'] = df['taxid1_label']
-    df['niche'] = df['taxid1_label'].map(web_utils.get_niches(config)).fillna(
-        web_utils.UNKNOWN_NICHE)
+    df['lifestyle'] = df['taxid1_label'].map(web_utils.get_lifestyles(config)).fillna(
+        web_utils.UNKNOWN_LIFESTYLE)
 
     df['surface'] = classify_side(df, side)
 
@@ -414,7 +414,7 @@ def generate_surface_scores_per_parasite(proteins, palette, width, score, cutoff
     # in the row of the columns rather than across the strip under them
     figure.add_hline(y=cutoff, line_width=1, line_dash='dot', line_color='#969696',
                      row=1, col='all')
-    add_niche_band(figure, hosts, set())
+    add_lifestyle_band(figure, hosts, set())
 
     return figure
 
@@ -433,8 +433,8 @@ def generate_host_score_boxes(proteins, width, point_size=3):
         if score_column not in proteins:
             continue
         # only the proteins some parasite was allowed to meet in that class
-        allowed = proteins[proteins['niche'].map(
-            lambda niche: surface_class in web_utils.niche_classes(niche))]
+        allowed = proteins[proteins['lifestyle'].map(
+            lambda lifestyle: surface_class in web_utils.lifestyle_classes(lifestyle))]
         counted = allowed.drop_duplicates(['host', 'protein'])
         in_class = counted[counted[score_column] > web_utils.DEEPLOC_CUTOFFS[surface_class]]
         columns.append(in_class.assign(surface=surface_class, score=in_class[score_column]))
@@ -516,7 +516,7 @@ def generate_interactions_per_parasite(df, palette, width, score, classes=None):
 
     figure = style_host_columns(figure, 'predicted interactions')
     figure.update_layout(barmode='stack', bargap=0.2)
-    add_group_and_niche_bands(figure, hosts, palette)
+    add_group_and_lifestyle_bands(figure, hosts, palette)
 
     return figure
 
@@ -524,7 +524,7 @@ def generate_interactions_per_parasite(df, palette, width, score, classes=None):
 def generate_interactions_by_group(df, palette, width, score):
     '''
     The same counts with nothing to split them by: whole bars in the colour of the
-    parasite's taxonomic group, with the niche in the one strip under them.
+    parasite's taxonomic group, with the lifestyle in the one strip under them.
     '''
     figure, hosts = host_columns(df, width, bands=1)
     labelled_groups = set()
@@ -547,7 +547,7 @@ def generate_interactions_by_group(df, palette, width, score):
         figure.update_xaxes(categoryorder='array', categoryarray=names, row=1, col=column)
 
     figure = style_host_columns(figure, 'predicted interactions')
-    add_niche_band(figure, hosts, set())
+    add_lifestyle_band(figure, hosts, set())
 
     return figure
 
@@ -588,7 +588,7 @@ def generate_confidence_per_parasite(df, palette, width, score):
     figure.add_annotation(text='counted above', x=0, y=score, xref='x domain', yref='y',
                           xanchor='left', yanchor='bottom', showarrow=False,
                           font=dict(size=10, color='#969696'), row=1, col=1)
-    add_niche_band(figure, hosts, set())
+    add_lifestyle_band(figure, hosts, set())
 
     return figure
 
@@ -636,7 +636,7 @@ def get_top_shared_ogs(df, score, top=TOP_OGS):
     dots['og'] = dots['group2'].map(labels)
     # the columns of the skeleton: the same parasite annotations the other figures carry
     parasite_rows = kept[['host', 'taxid1_label', 'name', 'group', 'group_rank',
-                          'niche']].drop_duplicates()
+                          'lifestyle']].drop_duplicates()
     dots = dots.merge(parasite_rows, on=['host', 'taxid1_label'])
 
     return dots, [labels[f] for f in ogs], len(ranked)
@@ -727,8 +727,8 @@ def generate_shared_og_dots(df, dots, ogs, palette, width):
     # the group strip is the legend of the groups, its squares one size where the dots
     # are sized by degree; the two share a legendgroup, and toggle together
     add_band(figure, hosts, 'group', palette, set(), row=2, legend='legend')
-    add_band(figure, hosts, 'niche', web_utils.NICHE_COLORS, set(), row=3,
-             legend='legend3', unknown=web_utils.NICHE_COLORS[web_utils.UNKNOWN_NICHE])
+    add_band(figure, hosts, 'lifestyle', web_utils.LIFESTYLE_COLORS, set(), row=3,
+             legend='legend3', unknown=web_utils.LIFESTYLE_COLORS[web_utils.UNKNOWN_LIFESTYLE])
     stack_bands(figure)
     # reversed, so the most-shared group is the top row; the ticks are set on every
     # column so the grids line up
@@ -751,7 +751,7 @@ def generate_shared_og_dots(df, dots, ogs, palette, width):
                                      title_font=dict(size=11)),
                          legend3=dict(orientation='h', x=0, yref='container',
                                       yanchor='bottom', y=0,
-                                      title_text=web_utils.NICHE_TITLE,
+                                      title_text=web_utils.LIFESTYLE_TITLE,
                                       title_font=dict(size=11), font=dict(size=11)))
 
     return figure
@@ -805,7 +805,7 @@ def get_cross_host_similarity(df, score, hosts, present, order_by):
 
     host_rank = {h: i for i, h in enumerate(hosts)}
     rows = kept.drop_duplicates(['host', 'taxid1_label'])
-    rows = rows.assign(niche_rank=rows['niche'].map(web_utils.niche_rank),
+    rows = rows.assign(lifestyle_rank=rows['lifestyle'].map(web_utils.lifestyle_rank),
                        host_rank=rows['host'].map(host_rank)).sort_values(
         OVERLAP_ORDERS[order_by], kind='stable')
     keys = list(zip(rows['host'], rows['taxid1_label']))
@@ -825,7 +825,7 @@ def get_cross_host_similarity(df, score, hosts, present, order_by):
 
     return (pd.DataFrame(similarity, index=labels, columns=labels),
             pd.DataFrame(shared, index=labels, columns=labels),
-            list(rows['group']), list(rows['niche']),
+            list(rows['group']), list(rows['lifestyle']),
             [common_name(h) for h in rows['host']], keys)
 
 
@@ -938,7 +938,7 @@ with nav.body:
     if interactions is None:
         description = ('Predicted interactions per parasite at or above the confidence set '
                        'on the left, '
-                       'grouped by host and coloured by parasite taxonomic group. ' + NICHE_STRIP)
+                       'grouped by host and coloured by parasite taxonomic group. ' + LIFESTYLE_STRIP)
     elif side == 'target':
         description = ('Predicted interactions per parasite at or above the confidence set '
                        'on the left, '
@@ -997,7 +997,7 @@ with nav.body:
              'Only the groups both hosts have a protein in are counted, so a group missing '
              'from one host is not read as a difference between the parasites; the cell '
              'dialog lists those groups apart. A parasite predicted in several hosts has a row '
-             'in each. Ordered by niche or by taxonomic group, a parasite or genus lines up '
+             'in each. Ordered by lifestyle or by taxonomic group, a parasite or genus lines up '
              'across its hosts; ordered by host, each host is a block and the cells between '
              'two blocks compare the parasites of the two. Three strips run along each axis: the '
              'taxonomic group of the parasite, whether it lives inside a host cell or outside '
@@ -1026,12 +1026,12 @@ with nav.body:
         st.info('Fewer than three parasites of the selected hosts reach a host orthologous '
                 'group at this confidence.')
     else:
-        similarity, shared_counts, clades, row_niches, row_hosts, row_keys = cross_host
+        similarity, shared_counts, clades, row_lifestyles, row_hosts, row_keys = cross_host
         figure, click_layer = similarity_heatmap.generate(
             similarity, shared_counts,
             [(clades, {**parasite_palette, UNKNOWN_GROUP: UNKNOWN_COLOR}),
-             (row_niches, {n: web_utils.NICHE_COLORS[n]
-                           for n in web_utils.NICHE_ORDER + [web_utils.UNKNOWN_NICHE]}),
+             (row_lifestyles, {n: web_utils.LIFESTYLE_COLORS[n]
+                           for n in web_utils.LIFESTYLE_ORDER + [web_utils.UNKNOWN_LIFESTYLE]}),
              (row_hosts, {common_name(h): config['hosts'][t]['color']
                           for t in config['hosts'] for h in [config['hosts'][t]['label']]})],
             page,
@@ -1075,7 +1075,7 @@ with nav.body:
              'the average of the experimental and database evidence channels of the KOG-KOG '
              'link the prediction was transferred from. Every prediction is counted here, '
              'whatever the slider is set to; the dotted line marks the threshold it selects '
-             'instead. ' + NICHE_STRIP)
+             'instead. ' + LIFESTYLE_STRIP)
     st.caption('How confident the predictions are for each parasite.')
     st.plotly_chart(generate_confidence_per_parasite(overview, parasite_palette, page, score),
                     width='stretch')
@@ -1120,7 +1120,7 @@ with nav.body:
                  f'({web_utils.DEEPLOC_CUTOFFS[web_utils.EXTRACELLULAR]:.3f}), which is '
                  'what the secretome filter kept these proteins on. Individual proteins are '
                  'shown as points behind each box; for parasites with a hundred or more proteins '
-                 'the points are read as density. ' + NICHE_STRIP)
+                 'the points are read as density. ' + LIFESTYLE_STRIP)
         st.caption('How confidently DeepLoc 2 calls the parasite proteins secreted.')
         st.plotly_chart(
             generate_surface_scores_per_parasite(
@@ -1144,7 +1144,7 @@ with nav.body:
                  '*V. corneae*) should not be read as distributions. The '
                  'dotted line marks the cut-off, DeepLoc 2\'s default for cell membrane under '
                  f'the Accurate model ({web_utils.DEEPLOC_CUTOFFS[web_utils.CELL_MEMBRANE]:.3f}). '
-                 + NICHE_STRIP)
+                 + LIFESTYLE_STRIP)
         st.caption('How confidently DeepLoc 2 places the parasite proteins in the cell '
                    'membrane (unicellular parasites only).')
         st.plotly_chart(

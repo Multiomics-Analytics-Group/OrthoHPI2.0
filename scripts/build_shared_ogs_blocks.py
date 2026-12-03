@@ -1,9 +1,9 @@
 '''
-The host orthologous groups the niches share and those each reaches mostly on its own, in
+The host orthologous groups the lifestyles share and those each reaches mostly on its own, in
 one heatmap over the parasites of one host. The shared block holds the groups reached by at
-least --min-share of the parasites of each niche (build_shared_ogs). The niche blocks hold
+least --min-share of the parasites of each lifestyle (build_shared_ogs). The lifestyle blocks hold
 the other groups reached by at least --min-extracellular or --min-intracellular genera
-without their largest parasite group (build_shared_ogs_niche). A niche whose host pool holds
+without their largest parasite group (build_shared_ogs_lifestyle). A lifestyle whose host pool holds
 no protein of a group cannot reach it, and is hatched.
 Writes paper/tables/shared_ogs_blocks.csv (the rows of the figure) and
 paper/figures/shared_ogs_blocks.svg/.png (the heatmap).
@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import utils
 from scripts.build_shared_ogs import LOC_CLASSES, LOC_NONE, LOC_SEVERAL
 from scripts import build_shared_ogs, figure_style
-from scripts.build_shared_ogs_niche import count_niche_ogs
+from scripts.build_shared_ogs_lifestyle import count_lifestyle_ogs
 
 
 # the DeepLoc 2 Accurate-model cut-offs the pipeline filters with (app/web_utils.py)
@@ -28,16 +28,16 @@ CUTOFFS = {'Extracellular': 0.61728516, 'Cell membrane': 0.56464844,
 DEEPLOC_COLUMNS = dict(zip(LOC_CLASSES, ('extracellular', 'cell_membrane', 'cytoplasm', 'nucleus')))
 
 
-def unreachable_niches(data_dir, host, groups):
-    '''{group: the niches whose host pool holds none of its proteins in this host}.'''
+def unreachable_lifestyles(data_dir, host, groups):
+    '''{group: the lifestyles whose host pool holds none of its proteins in this host}.'''
     eligible = pd.read_parquet(os.path.join(data_dir, 'eligible_proteins.parquet'))
     eligible = eligible[eligible['taxid'].astype(str) == str(host)].set_index('protein')
     orthologs = pd.read_parquet(os.path.join(data_dir, 'host_orthologs.parquet'))
     orthologs = orthologs[(orthologs['taxid'].astype(str) == str(host)) & orthologs['group'].isin(groups)]
     members = {row.group: row.proteins.split(',') for row in orthologs.itertuples()}
 
-    return {group: {niche for niche in ('intracellular', 'extracellular')
-                    if not eligible.reindex(members.get(group, []))[f'reachable_{niche}'].eq(True).any()}
+    return {group: {lifestyle for lifestyle in ('intracellular', 'extracellular')
+                    if not eligible.reindex(members.get(group, []))[f'reachable_{lifestyle}'].eq(True).any()}
             for group in groups}
 
 
@@ -69,7 +69,7 @@ if __name__ == '__main__':
     parser.add_argument('--data-dir', default='data')
     parser.add_argument('--host', type=int, default=9606, help='host taxid (default: human)')
     parser.add_argument('--min-share', type=float, default=0.5,
-                        help='the share of the parasites of each niche that makes a group shared')
+                        help='the share of the parasites of each lifestyle that makes a group shared')
     parser.add_argument('--min-extracellular', type=int, default=13,
                         help='genera that must reach a group without its largest parasite group')
     parser.add_argument('--min-intracellular', type=int, default=5,
@@ -82,18 +82,18 @@ if __name__ == '__main__':
     config = utils.read_config(filepath=args.config)
     predictions = pd.read_parquet(os.path.join(args.data_dir, 'predictions.parquet'))
     ogs, edges = build_shared_ogs.count_ogs(config, predictions, args.host)
-    by_niche, _ = count_niche_ogs(config, predictions, args.host)
+    by_lifestyle, _ = count_lifestyle_ogs(config, predictions, args.host)
 
     shared = list(build_shared_ogs.shared_ogs(ogs, edges, args.min_share)['orthologous_group'])
-    blocks = [('Shared by the niches', shared)]
-    for niche, minimum in (('extracellular', args.min_extracellular), ('intracellular', args.min_intracellular)):
-        own = by_niche[(by_niche['niche'] == niche) & (by_niche['genera_without_largest'] >= minimum)]
-        blocks.append((f'Mainly {niche}', [g for g in own['orthologous_group'] if g not in shared]))
+    blocks = [('Shared by the lifestyles', shared)]
+    for lifestyle, minimum in (('extracellular', args.min_extracellular), ('intracellular', args.min_intracellular)):
+        own = by_lifestyle[(by_lifestyle['lifestyle'] == lifestyle) & (by_lifestyle['genera_without_largest'] >= minimum)]
+        blocks.append((f'Mainly {lifestyle}', [g for g in own['orthologous_group'] if g not in shared]))
     rows = [group for _, groups in blocks for group in groups]
-    unreachable = unreachable_niches(args.data_dir, args.host, rows)
+    unreachable = unreachable_lifestyles(args.data_dir, args.host, rows)
 
     drawn = ogs.set_index('orthologous_group').loc[rows].reset_index()
-    genera = by_niche.pivot(index='orthologous_group', columns='niche', values='genera_without_largest')
+    genera = by_lifestyle.pivot(index='orthologous_group', columns='lifestyle', values='genera_without_largest')
     table = drawn.assign(
         block=[name for name, groups in blocks for _ in groups],
         family=drawn['orthologous_group'].map(lambda g: build_shared_ogs.GROUP_NAMES.get(g, '')),

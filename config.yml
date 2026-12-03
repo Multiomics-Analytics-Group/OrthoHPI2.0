@@ -88,11 +88,11 @@ parasite_groups:
     Amoebozoa: "#7F7F7F"
     Microsporidia: "#C9A227"
 
-# `multicellular` and `niche` are the two sides of the interface, and are read
+# `multicellular` and `lifestyle` are the two sides of the interface, and are read
 # separately. `multicellular` constrains the parasite side: a multicellular
 # parasite's own cell membranes sit on cells buried inside it, so it reaches its
 # host with secreted proteins alone, while a unicellular parasite's plasma
-# membrane is its surface and its membrane proteins count too. `niche` constrains
+# membrane is its surface and its membrane proteins count too. `lifestyle` constrains
 # the host side: which host proteins the parasite can reach at all. An
 # extracellular parasite meets the host surface and the space around it; an
 # intracellular one is inside a host cell and its cytosol and nucleus are open to
@@ -106,7 +106,7 @@ parasites:
         label: Ancylostoma ceylanicum
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#33a02c"
         tissues:
             - "BTO:0001253"
@@ -119,7 +119,7 @@ parasites:
         label: Brugia malayi
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#ff7f00"
         tissues:
             - "BTO:0000752"
@@ -131,7 +131,7 @@ parasites:
         label: Brugia timori
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#fdb462"
         tissues:
             - "BTO:0000752"
@@ -143,7 +143,7 @@ parasites:
         label: Clonorchis sinensis
         group: Trematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#bc80bd"
         tissues:
             - "BTO:0000759"
@@ -153,7 +153,7 @@ parasites:
     441375:
         label: Cryptosporidium muris
         group: Apicomplexa
-        niche: intracellular
+        lifestyle: intracellular
         color: "#8c510a"
         tissues:
             - "BTO:0001307"
@@ -166,7 +166,7 @@ parasites:
         label: Dracunculus medinensis
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#c51b7d"
         tissues:
             - "BTO:0000651"
@@ -178,7 +178,7 @@ parasites:
         label: Echinococcus granulosus
         group: Cestoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#d6604d"
         tissues:
             - "BTO:0000759"
@@ -188,7 +188,7 @@ parasites:
     5759:
         label: Entamoeba histolytica
         group: Amoebozoa
-        niche: extracellular
+        lifestyle: extracellular
         color: "#b2df8a"
         tissues:
             - "BTO:0000269"
@@ -202,7 +202,7 @@ parasites:
         label: Enterobius vermicularis
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#9f5511"
         tissues:
             - "BTO:0000269"
@@ -214,7 +214,7 @@ parasites:
         label: Hymenolepis diminuta
         group: Cestoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#1f78b4"
         tissues:
             - "BTO:0000651"
@@ -226,7 +226,7 @@ parasites:
     5671:
         label: Leishmania infantum
         group: Kinetoplastida
-        niche: intracellular
+        lifestyle: intracellular
         color: "#e31a1c"
         tissues:
             - "BTO:0000759"
@@ -241,7 +241,7 @@ parasites:
     5664:
         label: Leishmania major
         group: Kinetoplastida
-        niche: intracellular
+        lifestyle: intracellular
         color: "#fb9a99"
         tissues:
             - "BTO:0001253"
@@ -253,7 +253,7 @@ parasites:
         label: Loa loa
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#fdbf6f"
         tissues:
             - "BTO:0001253"
@@ -265,7 +265,7 @@ parasites:
         label: Necator americanus
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#80b1d3"
         tissues:
             - "BTO:0001253"
@@ -278,7 +278,7 @@ parasites:
         label: Onchocerca volvulus
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#fccde5"
         tissues:
             - "BTO:0001253"
@@ -289,7 +289,7 @@ parasites:
         label: Opisthorchis felineus
         group: Trematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#ccebc5"
         tissues:
             - "BTO:0000759"
@@ -301,7 +301,7 @@ parasites:
     36329:
         label: Plasmodium falciparum
         group: Apicomplexa
-        niche: intracellular
+        lifestyle: intracellular
         color: "#6a3d9a"
         tissues:
             - "BTO:0001253"
@@ -314,7 +314,7 @@ parasites:
     5851:
         label: Plasmodium knowlesi
         group: Apicomplexa
-        niche: intracellular
+        lifestyle: intracellular
         color: "#ffff99"
         tissues:
             - "BTO:0001253"
@@ -325,7 +325,7 @@ parasites:
     126793:
         label: Plasmodium vivax
         group: Apicomplexa
-        niche: intracellular
+        lifestyle: intracellular
         color: "#b15928"
         tissues:
             - "BTO:0001253"
@@ -337,7 +337,7 @@ parasites:
         label: Schistosoma haematobium
         group: Trematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#2166ac"
         tissues:
             - "BTO:0001253"
@@ -353,7 +353,7 @@ parasites:
         label: Schistosoma japonicum
         group: Trematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#bcbddc"
         tissues:
             - "BTO:0001253"
@@ -368,7 +368,7 @@ parasites:
         label: Schistosoma mansoni
         group: Trematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#8dd3c7"
         tissues:
             - "BTO:0001253"
@@ -383,7 +383,7 @@ parasites:
         label: Strongyloides stercoralis
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#3f007d"
         tissues:
             - "BTO:0001253"
@@ -396,7 +396,7 @@ parasites:
         label: Taenia asiatica
         group: Cestoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#ffed6f"
         tissues:
             - "BTO:0000651"
@@ -406,7 +406,7 @@ parasites:
     432359:
         label: Toxoplasma gondii
         group: Apicomplexa
-        niche: intracellular
+        lifestyle: intracellular
         color: "#fb8072"
         tissues:
             - "BTO:0000089"
@@ -421,7 +421,7 @@ parasites:
     72359:
         label: Trachipleistophora hominis
         group: Microsporidia
-        niche: intracellular
+        lifestyle: intracellular
         color: "#bebada"
         tissues:
             - "BTO:0000887"
@@ -432,7 +432,7 @@ parasites:
         label: Trichinella britovi
         group: Nematoda
         multicellular: true
-        niche: intracellular
+        lifestyle: intracellular
         color: "#f16913"
         tissues:
             - "BTO:0000648"
@@ -446,7 +446,7 @@ parasites:
         label: Trichinella nativa
         group: Nematoda
         multicellular: true
-        niche: intracellular
+        lifestyle: intracellular
         color: "#41ab5d"
         tissues:
             - "BTO:0000648"
@@ -460,7 +460,7 @@ parasites:
         label: Trichinella nelsoni
         group: Nematoda
         multicellular: true
-        niche: intracellular
+        lifestyle: intracellular
         color: "#807dba"
         tissues:
             - "BTO:0000648"
@@ -473,7 +473,7 @@ parasites:
     5722:
         label: Trichomonas vaginalis
         group: Metamonada
-        niche: extracellular
+        lifestyle: extracellular
         color: "#b3de69"
         tissues:
             - "BTO:0000243"
@@ -487,7 +487,7 @@ parasites:
         label: Trichuris trichiura
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#e7298a"
         tissues:
             - "BTO:0000269"
@@ -497,7 +497,7 @@ parasites:
     353153:
         label: Trypanosoma cruzi
         group: Kinetoplastida
-        niche: intracellular
+        lifestyle: intracellular
         color: "#01665e"
         tissues:
             - "BTO:0001253"
@@ -512,7 +512,7 @@ parasites:
     993615:
         label: Vittaforma corneae
         group: Microsporidia
-        niche: intracellular
+        lifestyle: intracellular
         color: "#66a61e"
         tissues:
             - "BTO:0000439"
@@ -522,7 +522,7 @@ parasites:
         label: Wuchereria bancrofti
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#e6ab02"
         tissues:
             - "BTO:0000089"
@@ -534,7 +534,7 @@ parasites:
         label: Angiostrongylus cantonensis
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#a6761d"
         tissues:
             - "BTO:0000763"
@@ -546,7 +546,7 @@ parasites:
         label: Angiostrongylus costaricensis
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#e6550d"
         tissues:
             - "BTO:0000779"
@@ -558,7 +558,7 @@ parasites:
     5660:
         label: Leishmania braziliensis
         group: Kinetoplastida
-        niche: intracellular
+        lifestyle: intracellular
         color: "#31a354"
         tissues:
             - "BTO:0001253"
@@ -573,7 +573,7 @@ parasites:
         label: Trichinella spiralis
         group: Nematoda
         multicellular: true
-        niche: intracellular
+        lifestyle: intracellular
         color: "#756bb1"
         tissues:
             - "BTO:0000648"
@@ -588,7 +588,7 @@ parasites:
         label: Trichinella pseudospiralis
         group: Nematoda
         multicellular: true
-        niche: intracellular
+        lifestyle: intracellular
         color: "#c994c7"
         tissues:
             - "BTO:0000648"
@@ -603,7 +603,7 @@ parasites:
         label: Opisthorchis viverrini
         group: Trematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#67001f"
         tissues:
             - "BTO:0000759"
@@ -614,7 +614,7 @@ parasites:
         label: Echinococcus multilocularis
         group: Cestoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#276419"
         tissues:
             - "BTO:0000759"
@@ -625,7 +625,7 @@ parasites:
         label: Toxocara canis
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#023858"
         tissues:
             - "BTO:0000759"
@@ -639,7 +639,7 @@ parasites:
     185431:
         label: Trypanosoma brucei
         group: Kinetoplastida
-        niche: extracellular
+        lifestyle: extracellular
         color: "#543005"
         tissues:
             - "BTO:0001253"
@@ -652,7 +652,7 @@ parasites:
     184922:
         label: Giardia lamblia
         group: Metamonada
-        niche: extracellular
+        lifestyle: extracellular
         color: "#4d4d4d"
         tissues:
             - "BTO:0000651"
@@ -662,7 +662,7 @@ parasites:
     353152:
         label: Cryptosporidium parvum
         group: Apicomplexa
-        niche: intracellular
+        lifestyle: intracellular
         color: "#99000d"
         tissues:
             - "BTO:0000651"
@@ -673,7 +673,7 @@ parasites:
         label: Nippostrongylus brasiliensis
         group: Nematoda
         multicellular: true
-        niche: extracellular
+        lifestyle: extracellular
         color: "#a6cee3"
         tissues:
             - "BTO:0001253"
@@ -687,7 +687,7 @@ parasites:
     5823:
         label: Plasmodium berghei
         group: Apicomplexa
-        niche: intracellular
+        lifestyle: intracellular
         color: "#4a1486"
         tissues:
             - "BTO:0001253"
@@ -701,7 +701,7 @@ parasites:
     73239:
         label: Plasmodium yoelii
         group: Apicomplexa
-        niche: intracellular
+        lifestyle: intracellular
         color: "#fe9929"
         tissues:
             - "BTO:0001253"

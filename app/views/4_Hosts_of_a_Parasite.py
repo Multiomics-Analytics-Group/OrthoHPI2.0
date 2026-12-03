@@ -47,7 +47,7 @@ with nav.body:
             'Predicted interactions relative to the available host proteins', 'coverage',
             help='Interactions predicted in each host beside the candidate host proteins '
                  'they were drawn from: those passing the tissue and DeepLoc filters, '
-                 'lying where this parasite\'s niche can reach them — the surface of the '
+                 'lying where this parasite\'s lifestyle can reach them — the surface of the '
                  'cell for a parasite that stays outside it, the cytosol and nucleus as '
                  'well for one that gets in — and annotated to a tissue this parasite '
                  'infects. A host with more predicted interactions than another may '

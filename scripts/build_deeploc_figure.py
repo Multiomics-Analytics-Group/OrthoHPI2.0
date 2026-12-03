@@ -25,7 +25,7 @@ import utils
 from pipeline import main
 from scripts import figure_style
 
-NICHE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
+LIFESTYLE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
 # how DeepLoc's class names are spelt in the localisations table
 COLUMN_OF = {'Extracellular': 'extracellular', 'Cell membrane': 'cell_membrane',
              'Cytoplasm': 'cytoplasm', 'Nucleus': 'nucleus'}
@@ -39,7 +39,7 @@ FLOOR = min(main.DEEPLOC_CUTOFFS.values()) - 0.03
 
 def load(config, data_dir):
     '''One row per predicted protein, host and parasite, with the side it is on, the
-    host, the parasite's group and niche, and its DeepLoc probabilities.'''
+    host, the parasite's group and lifestyle, and its DeepLoc probabilities.'''
     localisations = pd.read_parquet(os.path.join(data_dir, 'deeploc_localisations.parquet'))
     predictions = pd.read_parquet(os.path.join(data_dir, 'predictions.parquet'))
     hosts = {str(t): h['label'].split('(')[1].rstrip(')') for t, h in config['hosts'].items()}
@@ -54,7 +54,7 @@ def load(config, data_dir):
     proteins['host'] = proteins['taxid2'].map(hosts)
     proteins['parasite'] = proteins['taxid1'].map(lambda t: parasites[t]['label'])
     proteins['group'] = proteins['taxid1'].map(lambda t: parasites[t]['group'])
-    proteins['niche'] = proteins['taxid1'].map(lambda t: parasites[t]['niche'])
+    proteins['lifestyle'] = proteins['taxid1'].map(lambda t: parasites[t]['lifestyle'])
     proteins['multicellular'] = proteins['taxid1'].map(lambda t: parasites[t].get('multicellular', False))
 
     return proteins.merge(localisations, on='protein', how='inner')
@@ -67,7 +67,7 @@ def host_scores(proteins, config):
     rows = []
     for surface_class, cutoff in main.DEEPLOC_CUTOFFS.items():
         column = COLUMN_OF[surface_class]
-        allowed = hosts if surface_class in SURFACE else hosts[hosts['niche'] == 'intracellular']
+        allowed = hosts if surface_class in SURFACE else hosts[hosts['lifestyle'] == 'intracellular']
         called = allowed[allowed[column] > cutoff].drop_duplicates(['host', 'protein'])
         rows.append(called.assign(localization=surface_class, probability=called[column]))
     order = [h['label'].split('(')[1].rstrip(')') for h in config['hosts'].values()]
@@ -81,7 +81,7 @@ def host_scores(proteins, config):
 def parasite_scores(proteins, config):
     '''The extracellular probability of each parasite protein called extracellular, and
     the cell-membrane probability of each unicellular parasite protein called cell
-    membrane, once per parasite; parasites by niche, group then name.'''
+    membrane, once per parasite; parasites by lifestyle, group then name.'''
     parasites = proteins[proteins['side'] == 'parasite'].drop_duplicates(['parasite', 'protein'])
     rows = []
     for surface_class in SURFACE:
@@ -91,10 +91,10 @@ def parasite_scores(proteins, config):
         rows.append(called.assign(localization=surface_class, probability=called[column]))
     scores = pd.concat(rows, ignore_index=True)
     groups = list(config['parasite_groups'])
-    scores['rank'] = list(zip(scores['niche'].map(list(NICHE_COLORS).index),
+    scores['rank'] = list(zip(scores['lifestyle'].map(list(LIFESTYLE_COLORS).index),
                               scores['group'].map(groups.index), scores['parasite']))
 
-    return scores.sort_values('rank')[['localization', 'parasite', 'group', 'niche',
+    return scores.sort_values('rank')[['localization', 'parasite', 'group', 'lifestyle',
                                        'protein', 'probability']]
 
 
@@ -185,8 +185,8 @@ def draw_parasites(config, scores, output_stem):
             box = panel[panel['parasite'] == parasite]
             first = box.iloc[0]
             draw_box(ax, box['probability'], i, taxon_colors[first['group']], 2, rng)
-            # the group and niche strips beside the names
-            for offset, color in ((0, taxon_colors[first['group']]), (1, NICHE_COLORS[first['niche']])):
+            # the group and lifestyle strips beside the names
+            for offset, color in ((0, taxon_colors[first['group']]), (1, LIFESTYLE_COLORS[first['lifestyle']])):
                 ax.add_patch(Rectangle((-0.8 - 0.035 * offset, i - 0.4), 0.022, 0.8, color=color,
                                        linewidth=0, clip_on=False, transform=ax.get_yaxis_transform()))
         style_axis(ax, main.DEEPLOC_CUTOFFS[surface_class], '#777777', len(names))
@@ -198,7 +198,7 @@ def draw_parasites(config, scores, output_stem):
     figure_style.stack_legends(fig, left=0.19, blocks=[
         ('Taxonomic group', [Patch(color=c, label=g) for g, c in taxon_colors.items()
                              if g in set(scores['group'])]),
-        ('Niche', [Patch(color=c, label=niche) for niche, c in NICHE_COLORS.items()])])
+        ('Lifestyle', [Patch(color=c, label=lifestyle) for lifestyle, c in LIFESTYLE_COLORS.items()])])
     for extension in ('svg', 'png'):
         fig.savefig(f'{output_stem}.{extension}', dpi=300)
     plt.close(fig)

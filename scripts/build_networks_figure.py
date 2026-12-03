@@ -3,8 +3,8 @@ The predicted networks at a glance: one block per host, as tall as the number of
 parasites infecting it, a bar per parasite, the blocks sharing the axis so a bar is
 comparable across hosts. Each bar is split by where DeepLoc puts the host protein -- on
 the surface (extracellular or cell membrane), inside the cell (cytoplasm or nucleus) or
-called for both -- which is what the parasite's niche opened to it; the taxonomic group
-and niche are the strips beside the names. Writes paper/tables/networks.csv (one row per
+called for both -- which is what the parasite's lifestyle opened to it; the taxonomic group
+and lifestyle are the strips beside the names. Writes paper/tables/networks.csv (one row per
 host-parasite pair) and paper/figures/networks.svg/.png.
 '''
 import argparse
@@ -22,7 +22,7 @@ import utils
 from pipeline import main
 from scripts import figure_style
 
-NICHE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
+LIFESTYLE_COLORS = {'intracellular': '#3d3d3d', 'extracellular': '#c7c7c7'}
 PLACES = ['surface', 'both', 'interior']
 PLACE_LABELS = {'surface': 'extracellular / cell membrane',
                 'both': 'both', 'interior': 'cytoplasm / nucleus'}
@@ -50,7 +50,7 @@ def host_places(data_dir):
 
 def count(config, data_dir):
     '''One row per host-parasite pair: interactions, by host-protein place, and the
-    proteins on either side; hosts in config order, parasites by niche, group then name.'''
+    proteins on either side; hosts in config order, parasites by lifestyle, group then name.'''
     parasites = config['parasites']
     hosts = {str(t): h['label'].split('(')[1].rstrip(')') for t, h in config['hosts'].items()}
     predictions = pd.read_parquet(os.path.join(data_dir, 'predictions.parquet'))
@@ -60,7 +60,7 @@ def count(config, data_dir):
     rows = []
     for host, host_name in hosts.items():
         for taxid, parasite in sorted(parasites.items(),
-                                      key=lambda item: (list(NICHE_COLORS).index(item[1]['niche']),
+                                      key=lambda item: (list(LIFESTYLE_COLORS).index(item[1]['lifestyle']),
                                                         order.index(item[1]['group']),
                                                         item[1]['label'])):
             if int(host) not in parasite['hosts']:
@@ -68,7 +68,7 @@ def count(config, data_dir):
             edges = predictions[(predictions['taxid1'] == str(taxid)) & (predictions['taxid2'] == host)]
             by_place = edges.groupby('place').size()
             rows.append({'host': host_name, 'parasite': parasite['label'], 'group': parasite['group'],
-                         'niche': parasite['niche'], 'interactions': len(edges),
+                         'lifestyle': parasite['lifestyle'], 'interactions': len(edges),
                          'parasite proteins': edges['source'].nunique(),
                          'host proteins': edges['target'].nunique(),
                          **{place: int(by_place.get(place, 0)) for place in PLACES}})
@@ -114,9 +114,9 @@ def draw(config, table, output_stem):
         for i, row in rows.iterrows():
             ax.text(row['interactions'] + 20, i, f"{row['interactions']:,}",
                     va='center', color='#555555')
-        # the group and niche strips beside the names
+        # the group and lifestyle strips beside the names
         for i, row in rows.iterrows():
-            for offset, color in ((0, taxon_colors[row['group']]), (1, NICHE_COLORS[row['niche']])):
+            for offset, color in ((0, taxon_colors[row['group']]), (1, LIFESTYLE_COLORS[row['lifestyle']])):
                 ax.add_patch(Rectangle((-0.8 - 0.035 * offset, i - 0.4), 0.022, 0.8, color=color,
                                        linewidth=0, clip_on=False, transform=ax.get_yaxis_transform()))
         ax.set_title(host, fontweight='bold', loc='left', pad=3)
@@ -139,7 +139,7 @@ def draw(config, table, output_stem):
         ('Host-protein location', [Patch(color=PLACE_COLORS[p], label=PLACE_LABELS[p]) for p in PLACES]),
         ('Taxonomic group', [Patch(color=c, label=g) for g, c in taxon_colors.items()
                              if g in set(table['group'])]),
-        ('Niche', [Patch(color=c, label=niche) for niche, c in NICHE_COLORS.items()])])
+        ('Lifestyle', [Patch(color=c, label=lifestyle) for lifestyle, c in LIFESTYLE_COLORS.items()])])
     for extension in ('svg', 'png'):
         fig.savefig(f'{output_stem}.{extension}', dpi=300)
     plt.close(fig)

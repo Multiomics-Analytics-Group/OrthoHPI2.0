@@ -1,4 +1,4 @@
-host,parasite,group,niche,interactions,parasite proteins,host proteins,surface,both,interior
+host,parasite,group,lifestyle,interactions,parasite proteins,host proteins,surface,both,interior
 human,Trichinella britovi,Nematoda,intracellular,3050,82,801,295,21,2734
 human,Trichinella nativa,Nematoda,intracellular,2364,73,766,307,30,2027
 human,Trichinella nelsoni,Nematoda,intracellular,1542,63,769,262,36,1244

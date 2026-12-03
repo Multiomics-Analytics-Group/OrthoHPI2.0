@@ -1,4 +1,4 @@
-host,species,group,niche,host_proteome,parasite_proteome,host TISSUES,host DeepLoc,host KOG,host PPI,parasite DeepLoc,parasite KOG,parasite PPI,interactions
+host,species,group,lifestyle,host_proteome,parasite_proteome,host TISSUES,host DeepLoc,host KOG,host PPI,parasite DeepLoc,parasite KOG,parasite PPI,interactions
 human,Trichinella britovi,Nematoda,intracellular,19699,15466,0.7845,0.8439,0.8425,0.0729,0.0777,0.5158,0.1323,3050
 human,Trichinella nativa,Nematoda,intracellular,19699,13202,0.7845,0.8439,0.8425,0.0697,0.0794,0.5363,0.1299,2364
 human,Trichinella nelsoni,Nematoda,intracellular,19699,13005,0.7845,0.8439,0.8425,0.07,0.076,0.5096,0.125,1542

@@ -412,19 +412,19 @@ def count_available_proteins(data_dir, config, parasite_taxid, hosts_taxids):
     How many host proteins the pipeline had to work with for this parasite in each host,
     which is the number the rest of this page has to be read against.
 
-    The pool is the half of each host the parasite's niche reaches, and not the whole of
+    The pool is the half of each host the parasite's lifestyle reaches, and not the whole of
     what came through the filters. pipeline/main.py filters the hosts once for every
-    parasite, while homology.get_links hands each parasite only its niche's half at
+    parasite, while homology.get_links hands each parasite only its lifestyle's half at
     transfer time, so the whole pool is not what an extracellular parasite was drawn
     from -- for the extracellular parasites of this page it is around three times what
     they were offered, and by a different factor in each host.
     '''
     infected = web_utils.infected_tissue_proteins(data_dir, config, parasite_taxid)
-    niche = web_utils.parasite_niche(config, parasite_taxid)
+    lifestyle = web_utils.parasite_lifestyle(config, parasite_taxid)
 
     available = {}
     for host, taxids in hosts_taxids.items():
-        proteins = web_utils.filtered_pool(data_dir, taxids, niche=niche)
+        proteins = web_utils.filtered_pool(data_dir, taxids, lifestyle=lifestyle)
         available[host] = len(proteins & infected)
 
     return available
@@ -464,11 +464,11 @@ def explain_host_specific(links, all_hosts, data_dir, config, parasite_taxid, ho
 
     # before DeepLoc, so a group DeepLoc removes is told apart from one never expressed
     expressed = web_utils.expressed_infected_tissue_proteins(data_dir, config, parasite_taxid)
-    # the niche half of the pool, which homology.get_links applies as it transfers and the
+    # the lifestyle half of the pool, which homology.get_links applies as it transfers and the
     # pool the rest of the page counts against does not
     in_reach = web_utils.filtered_pool(
         data_dir, tuple(taxid for taxids in hosts_taxids.values() for taxid in taxids),
-        niche=web_utils.parasite_niche(config, parasite_taxid))
+        lifestyle=web_utils.parasite_lifestyle(config, parasite_taxid))
 
     members, expressed_of, reachable = {}, {}, {}
     for host, taxids in hosts_taxids.items():

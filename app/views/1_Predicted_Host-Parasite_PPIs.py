@@ -454,17 +454,17 @@ def generate_cell_type_filters(df, score, expression):
                      .groupby('Cell type')['target_name'].nunique()
                      .sort_values(ascending=False, kind='stable'))
 
-def generate_surface_filters(df, surface_calls, niche, cell_types=()):
+def generate_surface_filters(df, surface_calls, lifestyle, cell_types=()):
     '''
     The DeepLoc classes offered as tickboxes: the surface of the host cell and the space
     around it, and for a parasite with an intracellular stage the cytosol and the
-    nucleus as well, those being the classes its niche let the filter keep a host
+    nucleus as well, those being the classes its lifestyle let the filter keep a host
     protein for. Nucleus is left out when every selected cell type is anucleate.
     '''
     if surface_calls is None or surface_calls.empty or 'target' not in df.columns:
         return []
     called = surface_calls.reindex(df['target'].dropna().unique())
-    classes = web_utils.niche_classes(niche)
+    classes = web_utils.lifestyle_classes(lifestyle)
     if cell_types and set(cell_types) <= ANUCLEATE_CELL_TYPES:
         classes = [c for c in classes if c != web_utils.NUCLEUS]
 
@@ -562,14 +562,14 @@ def get_enrichment(pred_df, data_dir, side, config_file):
     '''
     column, taxid_column = (('target', 'taxid2') if side == HOST else ('source', 'taxid1'))
     species = tuple(str(s) for s in pred_df[taxid_column].unique())
-    # the background pool is read from the species of the view and the niche of its
+    # the background pool is read from the species of the view and the lifestyle of its
     # parasite; several parasites at once are left on the union
-    niche = None
+    lifestyle = None
     if side == HOST:
-        niches = {web_utils.parasite_niche(utils.read_config(config_file), taxid)
+        lifestyles = {web_utils.parasite_lifestyle(utils.read_config(config_file), taxid)
                   for taxid in pred_df['taxid1'].unique()}
-        niche = niches.pop() if len(niches) == 1 else None
-    go_df = web_utils.go_background(data_dir, species, niche, descriptions=False)
+        lifestyle = lifestyles.pop() if len(lifestyles) == 1 else None
+    go_df = web_utils.go_background(data_dir, species, lifestyle, descriptions=False)
     enrichment = utils.calculate_enrichment(set(pred_df[column]), go_df,
                                             names=web_utils.load_go_names(data_dir))
     # A is the number of proteins of the side annotated to the term
@@ -1103,7 +1103,7 @@ with nav.side:
 
     surface_options = generate_surface_filters(
         df_select, surface_calls,
-        web_utils.get_niches(config).get(selected_parasite, web_utils.UNKNOWN_NICHE),
+        web_utils.get_lifestyles(config).get(selected_parasite, web_utils.UNKNOWN_LIFESTYLE),
         selected_cell_types)
     if len(surface_options) > 0:
         # sized as the labels of the widgets around it

@@ -907,7 +907,7 @@ nav = section_nav.SectionNav('general', [
     ('Localization probabilities of extracellular parasite proteins', 'parasite-secretion'),
     ('Localization probabilities of membrane parasite proteins', 'parasite-membrane')])
 with nav.body:
-    web_utils.page_header('General analysis', back=nav.back)
+    web_utils.page_header('Overview of all predictions', back=nav.back)
     st.caption('Every prediction of the study, across all hosts and parasites.')
 overview = get_overview_predictions(data_dir, config)
 

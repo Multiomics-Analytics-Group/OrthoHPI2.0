@@ -1,7 +1,7 @@
 '''
 The hosts of the parasites predicted against more than one host: which interactions carry
 over between them, and why a host lacks one. Drawn on the hosts-of-a-parasite page, with
-the overview of every such parasite on the general analysis page.
+the overview of every such parasite on the overview page.
 '''
 import pandas as pd
 import plotly.express as px

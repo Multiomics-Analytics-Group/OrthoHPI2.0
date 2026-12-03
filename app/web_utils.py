@@ -16,7 +16,7 @@ PARASITES_OF_HOST = 'views/2_Compare_Parasites.py'
 HOSTS_OF_PARASITE = 'views/4_Hosts_of_a_Parasite.py'
 ABOUT = 'views/3_About.py'
 PAGES = [('Start', START),
-         ('General analysis', GENERAL),
+         ('Overview', GENERAL),
          ('View network', NETWORK),
          ('Compare parasites', PARASITES_OF_HOST),
          ('Compare hosts', HOSTS_OF_PARASITE),

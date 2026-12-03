@@ -20,20 +20,20 @@ def card(slot, key, title, description, page, ready, locked_note):
     state = 'open' if ready else 'locked'
     with slot.container(border=True, height='stretch', gap='small', key=f'card_{state}_{key}'):
         if st.button(title, key=f'open_{key}', disabled=not ready, type='primary',
-                     width='stretch'):
+                     width='stretch', help=None if ready else locked_note):
             st.switch_page(page)
         st.caption(description if ready else locked_note)
 
 
 web_utils.show_header()
-st.caption('Start with *General analysis*, or pick organisms below to compare parasites, '
+st.caption('Start with *Overview of all predictions*, or pick organisms below to compare parasites, '
            'compare hosts or view an interaction network.')
 
 host, parasite = web_utils.get_selection()
 parasite_hosts = organism_picker.hosts_of(config, data_dir, parasite) if parasite else []
 
 general, of_host, of_parasite, network = st.columns(4)
-card(general, 'general', 'General analysis',
+card(general, 'general', 'Overview of all predictions',
      'Every prediction, across all hosts and parasites.',
      web_utils.GENERAL, True, '')
 card(of_host, 'of_host', 'Compare parasites',

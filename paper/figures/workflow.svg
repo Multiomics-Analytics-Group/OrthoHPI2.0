@@ -9,6 +9,14 @@
     <filter id="grey" x="0" y="0" width="1" height="1">
       <feColorMatrix type="saturate" values="0" id="feColorMatrix1" />
     </filter>
+    <!-- the black TISSUES wordmark recoloured to the .src grey, #8a8f98 -->
+    <filter id="src-grey" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="0.459" intercept="0.541" />
+        <feFuncG type="linear" slope="0.439" intercept="0.561" />
+        <feFuncB type="linear" slope="0.404" intercept="0.596" />
+      </feComponentTransfer>
+    </filter>
       <!-- each organism is cropped from the licensed BioRender sheet, biorender/organisms.png -->
     <clipPath id="clip-image12" clipPathUnits="userSpaceOnUse"><rect x="35.09" y="88.00" width="49.82" height="93.00" /></clipPath>
     <clipPath id="clip-image13" clipPathUnits="userSpaceOnUse"><rect x="100.20" y="88.00" width="79.61" height="42.60" /></clipPath>
@@ -71,15 +79,15 @@
     <g clip-path="url(#clip-image20)"><image xlink:href="../../biorender/organisms.png" x="-112.20" y="244.73" width="348.67" height="244.07" id="image20" /></g>
   </g></g>
   <g transform="translate(0 80)"><text class="lbl" x="110" y="424.0" id="text20">Parasite proteome</text></g>
-  <g transform="translate(0 80)"><text class="note" x="110" y="443.0" id="text21">46 species</text></g>
+  <g transform="translate(0 80)"><text class="note" x="110" y="443.0" id="text21">48 species</text></g>
   <g transform="translate(0 80)"><image xlink:href="../../images/logos/string.png" x="77.6" y="451.0" width="64.8" height="16" id="image21" /></g>
   <!-- ===== 2. Tissue expression (host only) ===== -->
   <g transform="translate(0 18)"><path class="flow" d="M 188 140 H 236" id="path21" /></g>
   <!-- the app's body figure, from scripts/build_workflow_body.py -->
   <g transform="translate(0 18)"><image xlink:href="workflow_body.svg" x="258" y="80" width="64" height="113.7" id="image22" /></g>
-  <g transform="translate(0 18)"><text class="lbl" x="290" y="216.0" id="text22">expressed in the</text></g>
-  <g transform="translate(0 18)"><text class="lbl" x="290" y="235.0" id="text23">infected tissues</text></g>
-  <g transform="translate(0 18)"><image xlink:href="../../images/logos/tissues.png" x="257.2" y="246.0" width="65.7" height="12" id="image23" /></g>
+  <g transform="translate(0 18)"><text class="lbl" x="290" y="216.0" id="text22">proteins expressed in</text></g>
+  <g transform="translate(0 18)"><text class="lbl" x="290" y="235.0" id="text23">the infected tissues</text></g>
+  <g transform="translate(0 18)"><image xlink:href="../../images/logos/tissues.png" x="261.1" y="245.0" width="57.8" height="15" id="image23" filter="url(#src-grey)" /></g>
   <!-- parasite proteome is not filtered by tissue -->
   <g transform="translate(0 80)"><path class="flow" d="M 192 352 H 380" id="path23" /></g>
   <!-- ===== 3. Localisation ===== -->
@@ -104,8 +112,8 @@
     <path d="M 28 30 c 4 -6 8 4 12 -2" fill="none" stroke="#6a3d9a" stroke-width="3" stroke-linecap="round" id="path33" />
   </g></g>
   <g transform="translate(0 18)"><text class="note" x="532" y="188.0" id="text33">extracellular</text></g>
-  <g transform="translate(0 18)"><text class="lbl" x="472" y="216.0" id="text34">located where the</text></g>
-  <g transform="translate(0 18)"><text class="lbl" x="472" y="235.0" id="text35">parasite can reach</text></g>
+  <g transform="translate(0 18)"><text class="lbl" x="472" y="216.0" id="text34">proteins located where</text></g>
+  <g transform="translate(0 18)"><text class="lbl" x="472" y="235.0" id="text35">the parasite can reach</text></g>
   <g transform="translate(0 18)"><text class="src" x="472" y="259.0" id="text36">DeepLoc 2.1</text></g>
   <!-- parasite, unicellular: surface and secreted -->
   <g transform="translate(0 80)"><g transform="translate(416 352)" id="g39">
@@ -125,7 +133,7 @@
     <circle cx="24" cy="14" r="2.6" fill="#6a3d9a" id="circle43" />
   </g></g>
   <g transform="translate(0 80)"><text class="note" x="532" y="397.0" id="text43">multicellular</text></g>
-  <g transform="translate(0 80)"><text class="lbl" x="472" y="424.0" id="text44">secreted or on</text></g>
+  <g transform="translate(0 80)"><text class="lbl" x="472" y="424.0" id="text44">proteins secreted or on</text></g>
   <g transform="translate(0 80)"><text class="lbl" x="472" y="443.0" id="text45">the parasite surface</text></g>
   <g transform="translate(0 80)"><text class="src" x="472" y="466.0" id="text46">DeepLoc 2.1</text></g>
   <!-- ===== 4. Orthology transfer ===== -->

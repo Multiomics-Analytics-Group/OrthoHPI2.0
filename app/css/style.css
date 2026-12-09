@@ -59,8 +59,13 @@ header[data-testid="stHeader"] [data-testid="stTopNavLink"][aria-current="page"]
 }
 
 /* an analysis on the start page that needs organisms not yet picked */
-[class*="st-key-card_locked_"] {
-    opacity: 0.45;
+[class*="st-key-card_locked_"] button:disabled {
+    background-color: transparent;
+    border: 1px dashed rgba(128, 128, 128, 0.6);
+}
+[class*="st-key-card_locked_"] button:disabled,
+[class*="st-key-card_locked_"] button:disabled p {
+    color: inherit;
 }
 
 /* the selection line between the analyses and the overview takes no more room than a line */

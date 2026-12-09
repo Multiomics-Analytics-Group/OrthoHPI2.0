@@ -14,7 +14,7 @@ def common(host):
 
 def card(slot, key, title, description, page, ready, locked_note):
     '''
-    One analysis to open, as a button with what it shows under it; shaded, with what it
+    One analysis to open, as a button with what it shows under it; outlined, with what it
     still needs, until the selection allows it.
     '''
     state = 'open' if ready else 'locked'
@@ -26,8 +26,8 @@ def card(slot, key, title, description, page, ready, locked_note):
 
 
 web_utils.show_header()
-st.caption('Start with *Overview of all predictions*, or pick organisms below to compare parasites, '
-           'compare hosts or view an interaction network.')
+st.caption('Start with *Overview of all predictions*, or pick organisms below to compare '
+           'the parasites of one host, the hosts of one parasite, or view an interaction network.')
 
 host, parasite = web_utils.get_selection()
 parasite_hosts = organism_picker.hosts_of(config, data_dir, parasite) if parasite else []
@@ -36,10 +36,10 @@ general, of_host, of_parasite, network = st.columns(4)
 card(general, 'general', 'Overview of all predictions',
      'Every prediction, across all hosts and parasites.',
      web_utils.GENERAL, True, '')
-card(of_host, 'of_host', 'Compare parasites',
+card(of_host, 'of_host', 'Compare parasites of one host',
      f'Compare the parasites of {common(host)}.' if host else '',
      web_utils.PARASITES_OF_HOST, bool(host), 'Pick a host below.')
-card(of_parasite, 'of_parasite', 'Compare hosts',
+card(of_parasite, 'of_parasite', 'Compare hosts of one parasite',
      f'Compare *{parasite}* across {", ".join(common(h) for h in parasite_hosts)}.'
      if parasite else '',
      web_utils.HOSTS_OF_PARASITE, len(parasite_hosts) > 1,

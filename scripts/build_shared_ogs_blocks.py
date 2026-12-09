@@ -1,6 +1,6 @@
 '''
-The host orthologous groups the lifestyles share and those each reaches mostly on its own, in
-one heatmap over the parasites of one host. The shared block holds the groups reached by at
+The host orthologous groups the lifestyles share and the most common others of each lifestyle,
+in one heatmap over the parasites of one host. The shared block holds the groups reached by at
 least --min-share of the parasites of each lifestyle (build_shared_ogs). The lifestyle blocks hold
 the other groups reached by at least --min-extracellular or --min-intracellular genera
 without their largest parasite group (build_shared_ogs_lifestyle). A lifestyle whose host pool holds
@@ -85,10 +85,10 @@ if __name__ == '__main__':
     by_lifestyle, _ = count_lifestyle_ogs(config, predictions, args.host)
 
     shared = list(build_shared_ogs.shared_ogs(ogs, edges, args.min_share)['orthologous_group'])
-    blocks = [('Shared by the lifestyles', shared)]
+    blocks = [('Common to both lifestyles', shared)]
     for lifestyle, minimum in (('extracellular', args.min_extracellular), ('intracellular', args.min_intracellular)):
         own = by_lifestyle[(by_lifestyle['lifestyle'] == lifestyle) & (by_lifestyle['genera_without_largest'] >= minimum)]
-        blocks.append((f'Mainly {lifestyle}', [g for g in own['orthologous_group'] if g not in shared]))
+        blocks.append((f'Most common in {lifestyle}', [g for g in own['orthologous_group'] if g not in shared]))
     rows = [group for _, groups in blocks for group in groups]
     unreachable = unreachable_lifestyles(args.data_dir, args.host, rows)
 

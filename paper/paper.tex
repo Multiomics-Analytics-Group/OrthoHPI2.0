@@ -79,21 +79,21 @@ species. Knowing which parasite proteins interact with which host proteins can
 reveal infection mechanisms and point to drug and vaccine targets.
 
 We present OrthoHPI 2.0, which predicts host--parasite protein--protein
-interactions (PPIs) by orthology transfer of intra-species interactions from
-STRING. Only protein pairs that can physically interact are retained: host
-proteins must be expressed in the tissues the parasite infects, and both
-proteins must be in subcellular compartments where they can meet. Version 2.0
-extends the resource from one host to four (human, pig, mouse, and rat) and
-from 15 to 46 parasites. Predictions are now resolved to the cell-type level
-using single-cell atlas data, and subcellular localization is predicted with
-DeepLoc 2.1.
+interactions (PPIs) by orthology transfer of intra-species interactions from the
+STRING database. To restrict the predictions to biologically relevant pairs,
+host proteins must be expressed in at least one tissue within the parasite's
+tropism, and both proteins must be in compatible subcellular compartments. This
+version 2.0 extends the resource from one host to four (human, pig, mouse, and
+rat) and from 15 to 48 parasites. Predictions are now resolved to the cell-type
+level using single-cell atlas data, and subcellular localization is predicted
+with DeepLoc 2.1.
 
-All predictions are available through an interactive web resource, where users
-can browse the PPI network of a host--parasite pair, filter by confidence
-score, tissue, cell type and localization, view AlphaFold models of interacting
-pairs, and explore Gene Ontology enrichment of the interactors. Further pages
-compare parasites of the same host and compare the hosts of multi-host
-parasites.
+All predictions are available through an interactive web resource
+(\url{https://orthohpi.streamlit.app/}), where users can browse the PPI network
+of a host--parasite pair, filter by confidence score, tissue, cell type, and
+localization, view AlphaFold models of interacting pairs, and explore Gene
+Ontology enrichment of the host and parasite interactors. Further views compare
+parasites of the same host and compare the hosts of multi-host parasites.
 
 OrthoHPI 2.0 generates testable hypotheses and enables comparison across
 parasites sharing a host, or hosts of the same parasite, revealing common and
@@ -101,54 +101,75 @@ unique interaction strategies.
 \end{abstract}
 
 \section{Introduction}
-\todo{Parasites disease burden -- numbers?}
-\todo{Mention intra- and extracellular.}
-\todo{Tissue tropism, cell types.}
-\todo{Lifecycle.}
-\todo{Molecular interactions are important for the different life stages? Local
-adaptation $\rightarrow$ networks.}
-\todo{``interplay between the parasite survival mechanisms and the host's
-defense and metabolic systems''}
-\todo{Find interactions that could be targeted.}
-\todo{Other studies of host--parasite PPI prediction?}
-\todo{Big amounts of experimental intra-species PPI data, mention databases?}
-\todo{Going from intra-species PPIs to inter-species PPIs. Homology-based
-prediction. Interlogs.}
+Parasites infect billions of people every year and are a major global health
+burden. Malaria, Chagas disease, leishmaniasis, schistosomiasis, and the
+soil-transmitted helminthiases together account for hundreds of millions of
+infections and over half a million deaths each year~\todo{WHO refs}, with the
+heaviest burden in low-income regions. For most of these diseases there are no
+efficient vaccines~\todo{ref}, few drugs exist, and resistance has been reported
+for several~\todo{refs}. Finding new therapeutic targets depends on knowing
+which parasite molecules act on the host, and where in the host they act.
 
-We have previously developed OrthoHPI, a tool that predicts host--parasite
-PPIs by orthology transfer of intra-species interactions from the STRING
-database~\cite{cuestaastroz2019analysis}. The method constrains transfer by
-including only high-confidence intra-species interactions, using fine-grained
-orthology assignment (EggNOG~\todo{ref} eukaryote groups), and constraining the
-predictions to host proteins expressed in a tissue that the parasite infects
-(TISSUES~\todo{ref}) and host and parasite proteins with a cellular
-localization where they are physically able to interact. For cellular
-localization, this version used the COMPARTMENTS database~\todo{ref} for host
-proteins, and SignalP~\todo{ref}, TargetP~\todo{ref} and TMHMM~\todo{ref} to
-predict the parasite protein localization.
+Over the course of a life cycle, a parasite passes through several
+morphologically distinct stages, interacting with different tissues and cell
+types: \textit{Plasmodium} moves from hepatocytes to erythrocytes;
+schistosomiasis larvae cross the skin before the adult worms settle in the
+mesenteric veins. Intracellular parasites operate inside a host cell, where they
+can reach cytoplasmic and nuclear machinery, while extracellular parasites act
+on the surfaces and the matrix around them, largely through secreted molecules.
+The molecules a parasite deploys, and the host molecules available, therefore
+change from stage to stage.
 
-\todo{How has OrthoHPI been used? Any nice results came out of people using
-it?}
-
-Here we present OrthoHPI 2.0, which extends the resource from one host to four
-(human, pig, mouse, and rat), and from 15 to 46 parasites. We use DeepLoc
-2.1~\cite{dum2024deeploc} for prediction of subcellular localization of both
-the host and parasite proteins. We further extend the resource to include
-cell-type level resolution for human, pig, and mouse, by utilizing single-cell
-atlas data. Finally, we provide an interactive web resource that allows for
-detailed investigation of individual host--parasite PPI networks as well as
-comparisons across parasites and hosts at different score thresholds.
-
-Experimental host--parasite interaction data are too scarce for a conventional
-benchmark. Over the parasites and hosts of this work, IntAct~\todo{ref} holds 22
-curated inter-species interactions, contributed by six parasite proteins in four
-publications; 17 of the 22 are a single \textit{Toxoplasma gondii} protein
-screened against human preys in one two-hybrid experiment. Four of the six
-proteins are not in the reference proteome of their species at all, having been
-characterised in another strain or isolate. There is no set of positives large
-enough to estimate precision or recall, and no negatives, so we characterise the
+Protein--protein interactions (PPIs) are the most direct description of this
+interface, but the experimental data are very scarce. Intra-species PPIs have
+been mapped on a large scale, and databases such as STRING~\todo{ref},
+BioGRID~\todo{ref} and IntAct~\todo{ref} collect these. Experimentally
+determined host--parasite PPIs, on the other hand, are very scarce: for the 48
+parasites and four hosts considered here, IntAct contains 22 curated
+host--parasite interactions, from four publications and six parasite proteins,
+17 of them from one screen of a single \textit{Toxoplasma gondii} protein. There
+is no set of positives large enough to estimate precision or recall, and no
+negatives, so a conventional benchmark is not possible, and we characterise the
 predictions by what they recover of known host biology and by how they behave
 across parasites rather than against a gold standard.
+
+Computational prediction attempts to fill this gap, using sequence
+features~\todo{refs}, expression correlation~\todo{refs}, and supervised machine
+learning~\todo{refs}, as well as large-scale complex prediction with AlphaFold3
+and AlphaFold-Multimer~\todo{refs}. A common way to predict PPIs is by
+homology-based transfer: if two proteins interact in one species, their
+orthologues (``interologs'') in other species are likely to interact as well.
+This approach is however often less specific and produces far more candidate
+interactions than are plausible in vivo, because the transfer does not take into
+account whether the two proteins occupy the same tissue or subcellular
+compartment. \todo{other orthology tools}
+
+We have previously developed OrthoHPI, a tool that predicts host--parasite PPIs
+by orthology transfer~\cite{cuestaastroz2019analysis}, which constrains transfer
+by including only high-confidence intra-species interactions, using fine-grained
+orthology assignment (EggNOG~\todo{ref} eukaryote groups), and keeping only the
+host proteins expressed in a tissue that the parasite infects
+(TISSUES~\todo{ref}) and only host and parasite proteins whose cellular
+localization lets them physically meet. For localization, the original version
+used COMPARTMENTS~\todo{ref} for host proteins, and SignalP~\todo{ref},
+TargetP~\todo{ref} and TMHMM~\todo{ref} to predict the parasite protein
+localization. \todo{How has OrthoHPI been used? \textit{Toxoplasma gondii},
+Yesid.}
+
+OrthoHPI 2.0 renews and extends the original resource. It integrates current
+releases of the underlying databases, expands the hosts from one to four (human,
+pig, mouse, and rat), and expands the parasites from 15 to 48 (30 helminths, 16
+protozoa, and 2 microsporidia). Subcellular localization is now predicted for
+both the parasite and the host proteins using DeepLoc
+2.1~\cite{dum2024deeploc}. We also add cell-type resolution for human, pig, and
+mouse using single-cell atlas data~\todo{refs}. Finally, we provide an
+interactive web resource that allows for detailed study of individual
+host--parasite networks and comparisons across parasites and hosts at different
+score thresholds. Including pig, mouse, and rat is beneficial because these
+animals are often used as models to modulate infections and evaluate treatments
+and infection progression. \todo{Mention that in this version we include host
+proteins in cytoplasm and nucleus for the intracellular parasites?}
+\todo{Highlight why single-cell is important.}
 
 \section{Materials and methods}
 
@@ -174,14 +195,15 @@ Figure~\ref{fig:workflow} gives an overview of the prediction pipeline.
 
 \subsection{Proteomes}
 The hosts are the four species covered by the TISSUES database~\todo{ref}:
-human, pig, mouse and rat. The parasites are the 46 endoparasites of these
+human, pig, mouse and rat. The parasites are the 48 endoparasites of these
 hosts that have a proteome in STRING v12.0~\todo{ref}
 (Table~\ref{tab:parasites}). Two parasites infect human, mouse and rat
 (\textit{Hymenolepis diminuta} and \textit{Cryptosporidium muris}), two infect
 human and pig (\textit{Trichinella spiralis} and \textit{Trichinella
-pseudospiralis}), four infect mouse and rat (\textit{Angiostrongylus
-cantonensis}, \textit{Angiostrongylus costaricensis}, \textit{Leishmania
-braziliensis}, and \textit{Nippostrongylus brasiliensis}), and the remaining 38
+pseudospiralis}), six infect mouse and rat (\textit{Plasmodium yoelii},
+\textit{Plasmodium berghei}, \textit{Angiostrongylus cantonensis},
+\textit{A.~costaricensis}, \textit{Leishmania braziliensis}, and
+\textit{Nippostrongylus brasiliensis}), and the remaining 38
 infect only human. Each parasite is annotated with the tissues it occupies in
 its host during its life cycle, with whether it is unicellular or
 multicellular, and with whether it is intracellular or extracellular. A
@@ -193,59 +215,92 @@ even if another stage is extracellular (e.g.\ \textit{Plasmodium} spp.,
 \input{tables/parasites}
 
 \subsection{Proteome filtering}
-Interactions are predicted only between proteins that can physically meet. For
-each host--parasite pair, the host proteome is narrowed to the proteins
-expressed where the parasite is and localized where the parasite can reach,
-and the parasite proteome to the proteins localized where it can reach the
-host proteins.
+A host and a parasite protein can only interact if the two are in the same
+place: the first step of the pipeline therefore restricts both proteomes to the
+proteins the other organism can physically reach
+(Figure~\ref{fig:workflow}).
 
-A host protein is kept if TISSUES~\todo{ref} gives it an expression confidence
-score of at least 1.0 in at least one of the tissues the parasite occupies.
+Parasites migrate through distinct host tissues to complete their life cycles,
+and they encounter only the host proteins expressed along the way. We therefore
+include the tissue tropism of each parasite as context and limit the predictions
+to the host proteins expressed in the tissues relevant to that parasite's life
+cycle. For this we use the TISSUES database~\todo{ref}, which
+provides protein profiles of tissue expression with a confidence score per
+protein--tissue association, and keep a host protein if it scores at least 1.0
+in at least one of the tissues the parasite occupies. The individual
+protein--tissue associations are retained rather than collapsed, so a predicted
+network can afterwards be narrowed to a single tissue in the web resource
+(Section~\ref{sec:web}).
 
-Localization is predicted for every host and parasite protein with DeepLoc
+Co-location has to hold inside the tissue as well. Which parasite proteins can
+reach the host depends on how the parasite confronts it. A multicellular
+parasite keeps its cell membranes buried inside its own body and meets the host
+with its secretome alone, so only its secreted proteins are retained. A unicellular parasite faces the host directly with its plasma
+membrane, so its surface proteins are retained alongside its secretome.
+Conversely, a host protein is available to the parasite only in the compartments
+the parasite's stages in the host can enter. For an extracellular parasite, we
+keep the host proteins in the extracellular space and on the cell membrane. An
+intracellular parasite also reaches the cytoplasm and the nucleus, so proteins
+there are kept as well, together with the surface proteins its invasive
+extracellular stage encounters.
+
+Assigning proteins to these compartments requires predicting their subcellular
+localization, which we do for every host and parasite protein with DeepLoc
 2.1~\cite{dum2024deeploc}, Accurate model (ProtT5 embeddings). A protein is
 assigned to a class when its class probability exceeds DeepLoc's own per-class
-threshold for the Accurate model (Extracellular 0.617, Cell membrane 0.565,
-Cytoplasm 0.476, Nucleus 0.501); a protein can belong to several classes.
-
-For an extracellular parasite, host proteins are kept if they are predicted
-extracellular or cell membrane. For an intracellular parasite, cytoplasm and
-nucleus are added, since the parasite reaches the cytoplasm and nucleus. The
-surface proteins are retained, because an intracellular parasite also has an
-invasive extracellular stage.
-
-On the parasite side, a unicellular parasite faces the host with its plasma
-membrane, so its proteins are kept if predicted extracellular or cell
-membrane. A multicellular parasite's cell membrane is buried inside the
-organism and it reaches its host with secreted proteins alone, so only
-proteins predicted extracellular are kept.
+threshold for the Accurate model (extracellular 0.617, cell membrane 0.565,
+cytoplasm 0.476, nucleus 0.501), and a protein can belong to several classes.
 
 \subsection{Homology transfer}
-Interactions are transferred from STRING's orthologous-group level network
-(\texttt{COG.links.detailed}, v12.0), in which the intra-species interactions
-of every STRING species are summarized between EggNOG 6.0~\todo{ref}
-orthologous groups. Every eligible host and parasite protein is mapped to its
-group at the eukaryote level (taxonomic level 2759). A host--parasite protein
-pair is predicted to interact if their two groups are linked in STRING with an
-experimental-evidence score or a database-evidence score of at least 0.7
-(STRING scores divided by 1000). The OrthoHPI confidence score is the mean of
-the two channel scores, so it ranges from 0.35 (one channel at 0.7, the other
-at 0) to 1.0 (both channels at 1).
+Host--parasite PPIs are predicted by orthology-based transfer. The approach
+rests on interologs: an intra-species interaction conserved across organisms can
+be transferred to the host--parasite system when orthologs of both partners are
+present, one in the host and one in the parasite. If proteins A and B interact
+within some species, and the host has an ortholog of A while the parasite has an
+ortholog of B, the interaction is transferred to that pair of orthologs
+(Figure~\ref{fig:workflow}).
+
+Rather than enumerate the interologs species by species, we transfer from
+STRING v12.0~\todo{ref}, which performs the aggregation itself: in
+\texttt{COG.links.detailed}, the intra-species interactions of every STRING
+species are collapsed onto links between EggNOG 6.0~\todo{ref} orthologous
+groups, scored per evidence channel. Every host and parasite protein retained by
+the filters above is mapped to its group at the eukaryote level (taxonomic level
+2759, the KOG groups), and a host--parasite pair is predicted to interact when
+their two groups are linked in STRING. Working at this level makes the
+orthology assignment EggNOG's own and counts an interaction once per pair of
+orthologous groups, however many species and member proteins support it. The
+other side of this is that a group link is an aggregate: the particular species
+and protein pairs the evidence comes from are not resolved, so a predicted
+interaction is supported by a link between two protein families rather than by a
+named interolog in a named organism.
+
+Since the prediction concerns physical contact, we transfer only the links
+supported by direct experimental or curated evidence, requiring an
+experimental-evidence or a database-evidence score of at least 0.7 (STRING
+scores divided by 1000); the text-mining, co-expression and genomic-context
+channels are not used. The OrthoHPI confidence score of a predicted interaction
+is the mean of the two channel scores of the group link, and so ranges from 0.35
+(one channel at the cut-off, the other absent) to 0.999 (both channels at the
+maximum).
 
 \subsection{Cell-type annotation}
 For human, pig and mouse, host proteins are further annotated with the cell
 types that express them in each tissue, from single-cell transcriptome atlases:
-the Human Protein Atlas single-cell type data (\todo{ref}, version 23) for
+the Human Protein Atlas single-cell type data (\todo{ref}, version 25) for
 human, the Pig Single Cell Transcriptome Atlas (\todo{ref}, release 2022-10-14)
 for pig, and the Tabula Muris Senis~\todo{ref} for mouse. Rat has no comparable
 atlas and is given tissue resolution only. Atlas tissues are mapped onto the
-TISSUES tissue vocabulary used above. For mouse, only the 3-month-old animals
-are used, from the droplet dataset, with the FACS dataset as a fallback for
-tissues the droplet dataset lacks. So that all three hosts share one scale, pig
-and mouse expression is computed the way the Human Protein Atlas computes it:
-the raw counts of all cells of a (tissue, cell type) are pooled and scaled to
-one million transcripts. A protein is annotated to a cell type when its
-expression there exceeds 1 nTPM. Cell-type annotation is not used to filter
+TISSUES tissue vocabulary used above; for pig, samples that map to the same
+tissue, such as the ten brain regions or the neonatal ileum time points, are
+combined. For mouse, only the 3-month-old animals are used, from the droplet
+dataset, with the FACS dataset as a fallback for tissues the droplet dataset
+lacks. So that all three hosts share one scale, pig and mouse expression is
+computed the way the Human Protein Atlas computes it: the raw counts of all
+cells of a (tissue, cell type) are pooled and scaled to one million transcripts
+(normalized counts per million, nCPM). When several genes map to one STRING
+protein, the highest value is kept. A protein is annotated to a cell type when
+its expression there exceeds 1 nCPM. Cell-type annotation is not used to filter
 predictions, but as an extra annotation layer.
 
 \subsection{Structural modelling of predicted interactions}
@@ -293,70 +348,66 @@ residues rather than gaps. The server's alignments are limited to 50{,}000
 rows.
 
 \subsection{The web resource}
+\label{sec:web}
 All predictions are available in an interactive resource at
 \url{https://orthohpi.streamlit.app}. For a chosen parasite and host, the
-predicted network is shown as an interactive graph and as a downloadable
-table, and can be filtered by confidence score, by tissue, by cell type, and by
-the DeepLoc class of the host protein. The host and parasite proteins of the
-network are tested for enrichment of Gene Ontology biological processes with
-Fisher's exact test and Benjamini--Hochberg FDR, with the enriched terms shown
-in their GO hierarchy. AlphaFold~\todo{ref} monomer structures of both
-interactors are retrieved from the AlphaFold Protein Structure Database and
-displayed for any selected interaction. Further pages compare the host
+predicted network is shown as an interactive graph and as a downloadable table,
+and can be filtered by confidence score, by tissue, by cell type, and by the
+DeepLoc class of the host protein (subcellular localization). There is an option
+to run enrichment analysis of Gene Ontology biological processes with Fisher's
+exact test and Benjamini--Hochberg FDR, for the host and the parasite proteins
+of the network. AlphaFold~\todo{ref} monomer structures of both interactors are
+retrieved from the AlphaFold Protein Structure Database~\todo{ref} and displayed
+for any selected interaction. It is further possible to compare the host
 interactors shared between parasites, and for a parasite with several hosts,
 the interactions shared between and specific to each host.
 
 \section{Results}
 
 \subsection{The predicted networks}
-We predict 53{,}623 PPIs across 46 parasites and four hosts (36{,}515 in
-human, 8{,}821 in mouse, 5{,}940 in rat and 2{,}347 in pig). The predictions of
-every host--parasite pair are given in Table~\ref{tab:parasites}, split by the
-localization of the host protein in Supplementary
-Figure~\ref{fig:networks} and scored in Supplementary
-Figure~\ref{fig:confidence}. Network size ranges from a single interaction
-for the microsporidian \textit{Trachipleistophora hominis} to 3{,}509 for
-\textit{Trypanosoma cruzi}.
+OrthoHPI 2.0 predicts protein--protein interactions between 48 endoparasites and
+four hosts (human, pig, mouse and rat), in total 60 host--parasite pairs
+(Figure~\ref{fig:workflow}, Table~\ref{tab:parasites}). For each host--parasite
+pair, the two proteomes are first narrowed to the proteins that can potentially
+interact physically: host proteins expressed in the tissues the parasite infects
+(using the TISSUES database) and localised in a subcellular compartment it can
+reach (extracellular, cell membrane, and additionally cytoplasm and nucleus for
+the intracellular parasites), and parasite proteins that are extracellular or
+located on the cell membrane, predicted by DeepLoc 2.1. Interactions between
+EggNOG orthologous groups in STRING are then transferred to the remaining host
+and parasite proteins, and each predicted pair is scored by the average of the
+experimental and database evidence.
 
-Network size follows the way of life of the parasite (Supplementary
-Figure~\ref{fig:funnel}; counts in Supplementary Table~S1). Two things set how
-much of the host a parasite can reach: how many tissues it infects, and whether
-it gets inside host cells. \textit{T.~cruzi} does both. It invades almost any
-nucleated cell and replicates free in the cytoplasm of heart, gut and skeletal
-muscle cells~\todo{cite}, so it meets many tissues and the host cytosol, and it
-has the largest network. The \textit{Trichinella} species, whose larvae remodel
-a skeletal muscle cell into a nurse cell, likewise have large networks
-(3{,}050 for \textit{T.~britovi}).
+We predicted in total 53{,}623 PPIs: 36{,}515 in human, 8{,}821 in mouse,
+5{,}940 in rat, and 2{,}347 in pig (Table~\ref{tab:parasites}). These involve
+6{,}018 host and 3{,}535 parasite proteins, which come from 3{,}449 distinct
+pairs of orthologous groups (366 parasite and 1{,}233 host groups). All 60
+host--parasite pairs have at least one prediction, but the counts vary widely,
+from one for \textit{Trachipleistophora hominis} in human to 3{,}509 for
+\textit{Trypanosoma cruzi} in human. The most frequent compartments of the host
+proteins are the cytoplasm (45\% of PPIs) and the nucleus (33\%), followed by
+the cell membrane (31\%), while only 13\% involve a host protein predicted to be
+extracellular (the shares exceed 100\% because DeepLoc assigns multiple
+localizations to many proteins; Supplementary Figure~\ref{fig:networks}). The
+interaction scores range from 0.35 to 0.949 with a median of 0.448
+(Supplementary Figure~\ref{fig:confidence}).
 
-Tissue breadth alone can separate close relatives. In rat,
-\textit{Angiostrongylus costaricensis} lives in the intestine and meets 4{,}456
-host proteins. \textit{A.~cantonensis}, whose larvae migrate through the brain
-before the adults settle in the pulmonary arteries, meets 9{,}408. The two
-contribute similar numbers of secreted and surface proteins (1{,}392 and
-1{,}547), yet get 208 and 554 predicted interactions.
-
-How the parasite touches the host matters as well. An extracellular parasite
-reaches only the host's surface and secreted proteins, never its interior. The
-route of contact differs even between helminth groups. Nematodes secrete
-7--16\% of their proteome, against 4--8\% in trematodes and cestodes
-(Supplementary Figure~\ref{fig:deeploc_pools_parasite}), in line with the
-central role of nematode excretory--secretory products in tissue invasion and
-immune modulation~\todo{cite}. Flatworms meet the host mainly through the
-tegument, a syncytial outer layer; its membrane proteins are not kept for
-multicellular parasites (Discussion).
-
-Conservation sets the ceiling, because an interaction can only be transferred
-to a protein whose orthologous group carries one. Among the secreted and
-surface proteins, 41--66\% are in such a group in nematodes, flatworms,
-\textit{Plasmodium} and \textit{Leishmania}, against 17--39\% in the other
-protozoa and the microsporidia. The lowest is \textit{T.~vaginalis} at 18\%
-(791 of 4{,}443), whose genome is one of the largest among the protozoa and
-expanded by lineage-specific gene families~\todo{cite Carlton et al.\ 2007}.
-The same limit explains the smallest networks: the microsporidia are obligate
-intracellular fungi with reduced genomes and fast-evolving
-proteins~\todo{cite}. Conservation therefore works against the proteins that
-matter most, since those most specific to a parasite, such as variant surface
-antigens, are often the ones acting directly on the host.
+The size of the predicted interactomes is mainly driven by whether the parasite
+is intracellular, which determines whether host proteins from the cytosol and
+nucleus are included. The counts are further influenced by the size of the
+proteomes (parasite proteomes range from 2{,}236 for \textit{Vittaforma
+corneae} to 50{,}190 for \textit{Trichomonas vaginalis}), the number of infected
+tissues and their coverage in TISSUES, the share of the parasite proteome that
+is secreted and membrane-bound, and the coverage of the parasite's proteins in
+EggNOG orthologous groups and STRING (Supplementary
+Figure~\ref{fig:funnel}). Thus \textit{T.~cruzi} in human has the most predicted
+PPIs (3{,}509), because it is intracellular, has a large proteome
+($\sim$19{,}000 proteins), infects seven different tissues, and 17\% of its
+proteome is predicted to be secreted. At the other end,
+\textit{T.~hominis} has only one predicted interaction, because it has a small
+proteome ($\sim$3{,}200) and fast-evolving proteins~\todo{ref}, only 17\% of
+whose secreted and surface proteins are in orthologous groups, and only one of
+those is linked to a group with an eligible host protein.
 
 To test whether transferred interactions are structurally plausible, we
 modelled 48 predicted interactions whose human counterparts are known to bind
@@ -368,350 +419,219 @@ one predicted pair). The reference usually scored higher than the predicted
 pair (30 pairs higher, 6 lower, 12 tied), most clearly when it shared the
 predicted human partner. A low score therefore does not rule out an
 interaction (Discussion), and links with a confident model, such as
-Q4D3L1--DR1 of \textit{T.~cruzi} (Figure~\ref{fig:web_interface}C), are the
-best candidates for experimental follow-up.
+Q4D3L1--DR1 of \textit{T.~cruzi}, are the best candidates for experimental
+follow-up.
 
-\subsection{Shared host interactors across parasites}
-To investigate which human parasites interact with the same human proteins, we
-show in Figure~\ref{fig:similarity} the Jaccard similarity of the sets of human
-proteins reached by each parasite. Where a parasite lives matters more than
-what it is related to. The intracellular \textit{Trichinella} species are more
-similar to the intracellular protozoa than to the other nematodes, and
-\textit{T.~cruzi} is closer to \textit{P.~falciparum} (0.29) than to its
-congener \textit{T.~brucei} (0.05). The two trypanosomes illustrate the point:
-\textit{T.~brucei} lives free in blood and tissue fluids and escapes antibodies
-by switching its variant surface glycoprotein coat~\todo{cite}, whereas
-\textit{T.~cruzi} hides and replicates inside host cells. A parasite within a
-host cell has access to the host cytoplasm, membrane traffic and nucleus,
-whatever its phylogeny, while an extracellular parasite, from a blood-dwelling
-trypanosome to an intestinal worm, meets the cell surface and the
-extracellular matrix. Part of this split also follows from the method, since
-the host localization filter differs between the lifestyles
-(Figure~\ref{fig:workflow}).
-
-% paper/figures/parasite_similarity.pdf is generated: `make figures`.
+% paper/figures/web_interface.png is built from screenshots of the app: `make figures`.
 \begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/parasite_similarity}
-  \caption{Jaccard similarity of the sets of human proteins reached by each
-  pair of parasites. The strips along both axes show each parasite's taxonomic
-  group and lifestyle. The diagonal is left grey.}
-  \label{fig:similarity}
+  \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/web_interface}
+  \caption{The web resource. \textbf{(A)} The start page, where a host and a
+  parasite are chosen and each of the four analyses opened. \textbf{(B)}
+  \emph{View network}, shown for \textit{Trypanosoma cruzi} in \textit{Homo
+  sapiens} at a confidence score of at least 0.7, restricted to the heart: the
+  predicted interactions per infected organ beside the network, whose host
+  proteins can be restricted by DeepLoc localisation. Hovering over a link names
+  its proteins and confidence score, and clicking it opens the AlphaFold models
+  of both proteins. \textbf{(C)} \emph{Compare parasites}, the host interactors
+  shared between each pair of parasites of one host. \textbf{(D)} \emph{Compare
+  hosts}, the interactions shared between and specific to each host of one
+  parasite. The network, interaction table and enrichment results can each be
+  downloaded.}
+  \label{fig:web_interface}
 \end{figure}
-Within a lifestyle, related parasites are more alike. Most clearly, the five
-\textit{Trichinella} species reach nearly the same host proteins (Jaccard
-similarity 0.65--0.81). They share the same life cycle, in which the larvae
-invade skeletal muscle cells, and differ mainly in host range, geography and
-whether the nurse cell is encapsulated~\todo{cite}, traits that are unlikely to
-be visible at the level of conserved protein interactions.
 
-Next, we investigated which human orthologous groups the parasites share, and
-which each lifestyle reaches on its own (Figure~\ref{fig:shared_ogs}). Each is the
-EggNOG orthologous group of a host protein, and can hold several paralogues.
-Because extracellular parasites outnumber intracellular ones, a single count over
-all 43 human parasites would favour the groups extracellular parasites reach, so
-the figure is built in three blocks. The first holds the groups reached by at
-least half of the parasites of each lifestyle; of the 909 groups reached by at least
-two parasites, 13 meet this. The other two rank the remaining groups within each
-lifestyle by the genera that reach them, as species of one genus are not independent,
-and leave out each group's largest parasite group, so that a single conserved
-parasite family cannot place a group on its own.
+\subsection{The web resource}
+The predicted networks are available through an interactive web resource at
+\url{https://orthohpi.streamlit.app/} (Figure~\ref{fig:web_interface}). A start
+page leads to four analyses: \emph{General analysis}, a summary of all
+predictions; \emph{View network}, for exploring the network of one
+host--parasite pair; \emph{Compare parasites}, for comparing all the parasites
+of one host; and \emph{Compare hosts}, for comparing the hosts of one parasite,
+for the parasites predicted against several hosts. Every analysis has a
+confidence slider, so all of its views update to the score threshold the user
+chooses.
+
+\emph{General analysis} summarizes the 48 parasites and four hosts in the
+resource, and for each host--parasite pair it shows the number of predicted
+interactions and where the interacting host and parasite proteins are predicted
+to be located. Other panels show the host orthologous groups targeted by several
+parasites, the distribution of interaction confidence scores, and the DeepLoc
+localisation probabilities for each compartment, on both the host and the
+parasite side.
+
+In \emph{View network}, users can view the full predicted network of a chosen
+host--parasite pair or narrow it to a subnetwork. Filters include the tissue and
+cell type in which the host protein is expressed, the host protein's
+localisation and the prediction confidence score. Clicking a link in the network
+opens the AlphaFold models of the two interacting proteins, with the option to
+download the model PDB file or the sequence FASTA files. Each network or
+subnetwork can be exported as an HTML, GraphML or Cytoscape file, and the
+interactions can be downloaded as a table. The page also runs Gene Ontology
+biological process enrichment on the network, for the host and the parasite
+proteins separately.
+
+\emph{Compare parasites} compares all the parasites predicted for one host. A
+heatmap shows how many host interactors each pair of parasites shares, and
+clicking a cell lists the shared host proteins for that pair. Another panel
+shows the host proteins targeted by the largest number of parasites. The page
+also lists the number of interactions for each tissue and cell type, and the GO
+biological processes enriched among each parasite's host targets.
+
+Finally, \emph{Compare hosts} compares the hosts of the parasites predicted
+against more than one host. An overview plot shows, for each parasite, how many
+interactions its hosts share and how many are specific to one host. After
+selecting a parasite, users can see how the interactions are distributed across
+tissues in each host, and for every interaction missing from one of the hosts
+the reasons are listed, for example no host ortholog, or the host protein being
+removed by the TISSUES filter.
+
+\subsection{Shared host interactors across parasites}
+We investigated which human orthologous groups are the most common among all of
+the parasites, and among the extracellular and the intracellular parasites
+(Figure~\ref{fig:shared_ogs}; the same comparison is available for every host in
+\emph{Compare parasites}). Because there are more extracellular parasites than
+intracellular ones, the figure is split into three blocks: the groups reached by
+at least half of the parasites of each lifestyle (13 groups), and, for each
+lifestyle, the other groups reached by the most genera. A genus counts when at
+least half of its species reach the group. To keep out groups reached through a
+single conserved parasite protein, such as sortilins through the vitellogenins,
+genera are counted without the parasite family that contributes the most links
+to the group.
 
 % paper/figures/shared_ogs_blocks.png is generated: `make figures`.
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/shared_ogs_blocks}
-  \caption{Human orthologous groups shared by intracellular and extracellular
-  parasites, and those each lifestyle reaches mostly on its own. Rows are groups, in
-  three blocks. The shared block holds those with a predicted interaction from at
-  least half of the parasites of each lifestyle (at least 9 of 17 intracellular and 13
-  of 26 extracellular), ordered by the total number of parasites. The other two
-  hold the remaining groups reached by at least 13 of the 21 extracellular or 5 of
-  the 8 intracellular genera when the group's largest parasite group, the one giving
-  it the most links, is left out, ordered by that count; a genus reaches a group
-  when at least half of its species of the lifestyle do. Columns are the parasites,
-  grouped by taxon (lower strip) with their lifestyle (upper strip). The band left of
-  the cells gives where DeepLoc~2 places the members of the group the parasites
-  reach: the class most of them are predicted in, or several when a member is
-  predicted in more than one class or the classes tie. Cell shade is the
-  number of proteins of the parasite predicted to interact with the group, on a log
-  scale capped at 20; white cells have none. Hatching marks a lifestyle whose host pool
-  holds no protein of the group, so that it cannot reach it. The right-hand column
-  gives the number of distinct parasite orthologous groups from which the group is
-  reached (one would mean a single conserved parasite protein transferred many
-  times). Groups are named by the protein family they belong to, the name the text
-  uses; the members reached are listed in Supplementary Table~S5.}
+  \caption{Human orthologous groups most often predicted to interact with
+  parasites. Rows are groups in three blocks: those reached by at least half of the
+  parasites of each lifestyle, then for each lifestyle the other groups reached by the
+  most genera (at least 13 of 21 extracellular, 5 of 8 intracellular), not counting
+  the parasite family that contributes the most links. Columns are parasites, grouped
+  by taxon and lifestyle. Cell shade is the number of parasite proteins predicted to
+  interact with the group (log scale, capped at 20). The left band shows where
+  DeepLoc~2 places the members reached; hatching marks a lifestyle whose host pool
+  holds none of the group's proteins; the right column gives the number of parasite
+  orthologous groups behind the links. Members reached are listed in Supplementary
+  Table~S5.}
   \label{fig:shared_ogs}
 \end{figure}
-Extracellular parasites can only reach host proteins of the cell membrane or the
-extracellular space, so every shared group has to hold such proteins, and DeepLoc
-places at least one reached member of each of the 13 there. What distinguishes
-them is therefore function rather than position. Six are adhesion molecules,
-matrix components and receptors, the first host structures any parasite meets:
-the laminins (37 parasites), the integrin $\beta$ subunits (36), the amyloid
-precursor proteins (36) and dystroglycan (31), together with the secreted
-asparaginyl endopeptidase legumain (29) and the uncharacterised C2ORF66 (27).
-Many of these are known pathogen targets. Laminin is bound by \textit{T.~cruzi},
-\textit{Leishmania} and \textit{Entamoeba} during adhesion and
-invasion~\todo{cite}, and the hookworm neutrophil inhibitory factor blocks the
-leukocyte integrin CD11b/CD18~\todo{cite Moyle et al.\ 1994}. Integrins are entry
-receptors for bacteria such as \textit{Yersinia}~\todo{cite Isberg and Leong
-1990} and for adenoviruses~\todo{cite Wickham et al.\ 1993}, and dystroglycan is
-the receptor of \textit{Mycobacterium leprae} on Schwann cells and of Lassa
-virus~\todo{cite Rambukkana et al.\ 1998; Cao et al.\ 1998}. Just outside the
-shared block, and so not drawn, are the basement-membrane proteoglycans agrin
-and perlecan, reached by 20 extracellular and 7 intracellular parasites
-(Supplementary Table~S2); heparan sulfate proteoglycans anchor
-\textit{Plasmodium} sporozoites to hepatocytes~\todo{cite Frevert et al.\ 1993}.
-That so many parasites converge on
-proteins that unrelated pathogens are known to hijack suggests these are general
-points of entry into, and attachment to, host tissue. The amyloid precursor
-protein is reached by parasites of both lifestyles, among them \textit{Toxocara
-canis}, whose larvae can migrate to the central nervous
-system~\todo{cite neurotoxocariasis}; its cleavage product amyloid-$\beta$ acts as
-an antimicrobial peptide~\todo{cite Soscia et al.\ 2010; Kumar et al.\ 2016}, so
-a parasite that binds it may meet an effector rather than a receptor.
 
-Three more of the shared groups are lipid enzymes: the lipid-handling enzymes
-LCAT and PLA2G15 (33 parasites), the sphingomyelin synthases (32) and the
-diacylglycerol kinases (32). Many parasites cannot make all the lipids they need.
-Tapeworms and schistosomes have lost the pathways for de novo synthesis of fatty
-acids and cholesterol and take them from the host~\todo{cite Berriman et al.\
-2009; Tsai et al.\ 2013}, and intracellular protozoa such as \textit{T.~gondii}
-and \textit{Plasmodium} scavenge host cholesterol and fatty acids~\todo{cite
-Coppens et al.\ 2000}. The convergence on host lipid handling fits this shared
-dependence, although the diacylglycerol kinases are a weak member of the set: on
-the intracellular side almost all of their links come from one parasite family,
-the GP63 leishmanolysins, and without it only six intracellular parasites reach
-them. The remaining four shared groups are harder to read as a theme. One is an
-OB-fold group in which the reached member is essentially B2M, the light chain of
-MHC class~I: all 27 parasites of that row reach it, against 11 and 8 for the two
-other members, which are nuclear and reached only by intracellular parasites.
-With legumain, which processes antigens for presentation~\todo{cite Manoury et
-al.\ 1998}, it is one of the few shared groups with a clear immune function. The
-others are the G protein $\gamma$ subunits (28), the SNAP25-family SNAREs (25),
-and a group (25) whose most-reached members are the ciliary transition-zone
-tectonics TCTN3 and TCTN1 rather than its methyltransferase-like proteins.
+The most frequently shared interactors are adhesion molecules and structural
+components, representing the primary point of contact during initial infection:
+laminins (37 parasites), integrin $\beta$ subunits (36), amyloid precursor
+proteins (36) and dystroglycan (31). Several of these are known targets of
+parasitic infection, and heparan sulfate proteoglycans such as agrin and
+perlecan also recur across the predictions (Supplementary Table~S2).
 
-The extracellular block is led by apolipoprotein~B (19 of 21 genera), the
-secreted phospholipases~A2, the netrin receptors UNC5 and the focal adhesion
-kinases (16 genera each), then the BPI/LBP/CETP lipid-transfer proteins (15) and
-three G protein $\alpha$ groups (14, 14 and 13). Lipid uptake therefore sits here
-rather than in the shared block: apolipoprotein~B is reached by 24 of 26
-extracellular but only 7 of 17 intracellular parasites, and the lipid-transfer
-proteins by 25 and 7. The cholesterol transporters NPC1 and NPC1L1 lean the same
-way (18 and 8), but almost all of that comes from one parasite group, so they
-are not a convergence in the sense the other rows are; we return to them below.
-One of these groups, the netrin receptors UNC5, belongs to a wider helminth-specific
-set: UNC5, the netrin receptors DCC/neogenin, the sortilins, SPARC and CHID1 are
-reached by 24 to 26 helminths and at most three protozoa (Supplementary
-Table~S2). Only UNC5 is drawn, and the others thin out once each group's
-largest parasite family is set aside: DCC/neogenin keeps 10 of 21 extracellular
-genera, the sortilins 6, SPARC 4 and CHID1 none at all. For the last three that
-single family is itself informative, as the next paragraph describes. Helminths
-are animals and, unlike protozoa, carry metazoan signalling
-families such as the netrins, whose receptors UNC-40/DCC and UNC-5 were first
-described in \textit{Caenorhabditis elegans}~\todo{cite}. Shared ancestry with
-the host gives helminth proteins the opportunity to act on host receptors
-directly, as the TGF-$\beta$ homologue TGH-2 of \textit{Brugia malayi} does
-through the mammalian TGF-$\beta$ receptor~\todo{cite Gomez-Escobar et al.\
-2000}. Netrin signalling is not only neuronal: netrin-1 also restrains leukocyte
-migration and retains macrophages in inflamed tissue~\todo{cite Ly et al.\ 2005;
-van Gils et al.\ 2012}, so a parasite netrin-like protein could in principle
-modulate the immune response around the worm.
+A secondary theme identified in the analysis relates to lipid acquisition.
+Three shared groups were identified: lipid enzymes (LCAT and PLA2G15, 33
+parasites), the sphingomyelin synthases (32) and the diacylglycerol kinases
+(32). Within the extracellular interactomes, the most commonly interacting group
+is apolipoprotein~B (19 of 21 genera), followed by the secreted phospholipases
+A2 and the BPI/LBP/CETP lipid-transfer proteins. Lipoprotein uptake is mainly an
+extracellular feature: apolipoprotein~B was predicted in 24 of 26 extracellular
+species, but only 7 of 17 intracellular parasites.
 
-Four groups just outside the figure share a pattern worth separating from the
-fusion artefact below. The sterol transporters NPC1 and NPC1L1 (18 extracellular
-and 8 intracellular parasites), the sortilins (20 and 5), SPARC (19 and 5) and
-the chitinase-like CHID1 (21 and 5) each rest almost entirely on one parasite
-orthologous group, which is why none of them survives the genus test. In every
-case that group is the parasite orthologue of a protein the host target itself
-binds: NPC2 for NPC1, apolipoprotein~B for the sortilins and SPARC, and the
-saposins for CHID1. What separates them from the host fusion machinery is that
-these parasite proteins are secreted, DeepLoc placing all 111 NPC2-like, all 35
-apolipoprotein~B-like and all 52 saposin-like proteins outside the cell, so they
-are at least in a position to meet the host protein. The pairings are also the
-ones the biology would suggest: NPC2 hands cholesterol to NPC1 in human
-cells~\todo{cite}, helminth vitellogenins are apolipoprotein~B homologues and
-the sortilins SORT1 and SORL1 are lipoprotein receptors~\todo{cite}, and
-parasites that cannot make their own sterols have to take them from the host.
-Because each prediction follows from the host complex rather than from
-independent transfers, we read these as hypotheses about lipid acquisition to be
-tested, not as convergence.
-Testing the parasite side in the same way, against each parasite's own proteins
-that passed the secretome filter (Supplementary Table~S7), shows how much of
-some networks the NPC2-like family is. In the three liver flukes,
-\textit{O.~felineus}, \textit{O.~viverrini} and \textit{C.~sinensis}, sterol
-transport is over-represented among the proteins with a predicted interaction
-(FDR $\le 2 \times 10^{-9}$): every protein that passed the secretome filter and
-is annotated to the process has a predicted interaction, 53, 18 and 28 proteins
-respectively, and almost all of them are NPC2-like (52, 16 and 26). In
-\textit{O.~felineus} they are more than half of the network, 52 of the 94
-parasite proteins with an interaction. Liver flukes live in the bile ducts,
-where bile carries the host's cholesterol, so a large secreted NPC2-like family
-would fit a parasite that has to take its sterols from the
-host~\todo{cite}, but it also means that the size of these networks says more
-about one gene family than about the breadth of the interaction. The other
-processes enriched on the parasite side are mostly broad, and many rest on one
-or two parasite orthologous groups, which the table counts for each.
+While NPC1 and the sortilins are predicted in the interactions of many
+parasites, they are excluded from the figure, because each interaction is
+mediated by a single, conserved parasite protein family, the secreted NPC2-like
+proteins and the vitellogenins respectively. Enrichment analysis (Supplementary
+Table~S7) revealed that sterol transport is significantly over-represented
+(FDR $\le 2 \times 10^{-9}$) in the three liver flukes
+(\textit{Opisthorchis felineus}, \textit{O.~viverrini} and \textit{Clonorchis
+sinensis}). In each
+species, every protein involved in this process within the interactome pools has
+a predicted interaction (53, 18 and 28 respectively), the majority of which are
+NPC2-like. In \textit{O.~felineus} these constitute over half of the network.
 
-The intracellular block reaches further into the cell, as the lifestyle allows, but
-it is also the block to read most carefully. Eleven of its 14 groups have no
-member in the extracellular host pool, so their absence from extracellular
-parasites is not evidence of a difference, and with only eight intracellular
-genera the ranking is coarse: 11 of the 14 groups sit exactly at the cut-off.
-The group reached by most genera is the histone-binding pair RBBP4 and RBBP7
-(7 of 8 genera); the ULK kinases, the casein kinase~2 subunits, the ribosomal S6
-kinases and Rab geranylgeranyltransferase~$\beta$ all sit at 5.
-Half of the block, however, is host membrane-fusion machinery: the VAMP SNAREs,
-the syntaxins STX7 and STX12, the Golgi SNARE GOSR2, the Sec1-family proteins
-VPS45 and VPS33A/B, and the HOPS subunits VPS41 and VPS39. These rows are
-largely the parasite's own fusion machinery matched onto the host's copy of it.
-The parasite proteins behind them are annotated as Qa-syntaxins, Qc-SNAREs,
-vesicle-associated membrane proteins and ATG8, and when those groups are left
-out the rows collapse: no parasite at all still reaches GOSR2, and VPS45, the
-syntaxins and VPS41 are left with one genus each. The SNAP25-family SNAREs of
-the shared block have the same weakness on their intracellular side. Because
-STRING links the subunits of a complex to one another, transfer at the level of
-orthologous groups hands a conserved parasite SNARE the host SNAREs and
-tethering factors its own counterpart binds, and the result looks like a
-parasite acting on host membrane traffic. We therefore do not read this cluster
-as evidence that intracellular parasites target host fusion, and we return to
-this kind of transfer in the Discussion. The top row is affected less severely
-but in the same direction: 117 of the 281 links into RBBP4 and RBBP7 come from
-a single \textit{Trichinella} DNase~II homologue discussed below, and without it
-and a second \textit{Trichinella}-only group the row still stands at 11
-parasites from 6 genera.
+The extracellular interactome also highlights groups uniquely associated with
+helminths. The netrin receptors UNC5 (16 genera) and DCC/neogenin (24--26) are
+dominated by helminths, with minimal representation in protozoa.
 
-Convergence within a genus, below what Figure~\ref{fig:shared_ogs} shows, is
-rare. Of the 909 groups, few are reached by every species of one genus and by
-no other parasite, and six of the nine genera represented by several species
-reach none at all (Supplementary Table~S3). Almost everything a parasite
-reaches is therefore also reached by parasites far from it. The exceptions are
-the genera with the largest and best conserved networks: 78 groups for
-\textit{Plasmodium}, 44 for \textit{Trichinella} and 8 for \textit{Leishmania}.
-Only the \textit{Plasmodium} set is reached from many parasite proteins, 55
-orthologous groups, rather than from one or two. A third of its 155 human
-proteins belong to the actin cytoskeleton and the endocytic machinery, its two
-most enriched processes against the intracellular host pool (endocytosis,
-$\mathrm{FDR}=5\times10^{-9}$; actin filament organisation,
-$3\times10^{-7}$), among them the $\beta$-spectrins, the capping protein
-subunits CAPZA1, CAPZA2 and CAPZB and the class~I myosins. A blood-stage
-parasite has to remodel the cell it lives in, and the knob-associated
-histidine-rich protein KAHRP of \textit{P.~falciparum} binds erythrocyte
-spectrin directly~\todo{cite Oh et al.\ 2000; Rug et al.\ 2006}; one of the
-parasite groups reaching spectrin holds a knob protein homologue. The
-\textit{Leishmania} set rests on two parasite proteins alone, a synaptobrevin
-reaching the host SNAREs and the NADPH-oxidase subunits NCF1, NCF4 and NOXO1,
-and an ATG8 reaching the host autophagy machinery, so it is the kind of
-convergence the parasite-group count is there to flag.
+In contrast, the intracellular interactome is characterised by a high prevalence
+of membrane-fusion machinery (SNAREs, Sec1-family proteins and HOPS subunits).
+This mostly reflects the preservation of the parasite's own fusion machinery
+matched within the host environment, rather than a targeted manipulation of host
+membrane trafficking, a distinction that is elaborated in the Discussion.
 
-The host processes reached show both what the lifestyles share and where they
-differ (Figure~\ref{fig:parasite_go}). Each parasite is tested against the host
-proteins it could have reached, those of its own lifestyle that pass the filters,
-so a difference between the lifestyles is not simply a consequence of the
-localization filter. Every parasite except \textit{T.~hominis}, which has a
-single prediction, reaches at least one over-represented process. We select
-processes as we selected orthologous groups, by how many parasites of each lifestyle
-are enriched for them. As species of one genus are not independent, we also give
-the genera, counting a genus when at least half of its species are enriched;
-every enriched process is listed in Supplementary Table~S6.
+\subsection{Enriched biological processes}
+The host processes identified show both commonalities and differences between
+parasite lifestyles (Figure~\ref{fig:parasite_go}). To ensure that the observed
+differences between lifestyles were not artifacts of the localization filter,
+each parasite was tested against the host proteins specific to its own
+lifestyle. Except for \textit{T.~hominis}, which yielded only a single
+prediction, all parasites exhibited at least one enriched process. Processes
+were selected based on the prevalence of enrichment across parasites within each
+lifestyle, with a genus being counted if at least half of its species were
+enriched. All enriched processes are summarized in Supplementary Table~S6.
 
 % paper/figures/parasite_go_common.png is generated: `make figures`.
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/parasite_go_common}
-  \caption{Gene Ontology biological processes most often over-represented among the
-  human proteins each parasite is predicted to interact with. Each parasite is
-  tested on its own with a one-sided Fisher's exact test against the human proteins
-  that passed the pipeline's filters, and corrected with Benjamini--Hochberg. A dot
-  marks a process at FDR $\le 0.05$, sized by the number of the parasite's host
-  interactors annotated to the process and shaded by the odds ratio. Rows are
+  \caption{Gene Ontology biological processes most often enriched among the human
+  proteins each parasite is predicted to interact with (one-sided Fisher's exact
+  test, Benjamini--Hochberg FDR $\le 0.05$). Dot size is the number of the
+  parasite's interactors annotated to the process; shade is the odds ratio. Rows are
   processes annotated to at most 200 human proteins, in three blocks: those enriched
-  in at least half of the parasites of each lifestyle (at least 9 of 17 intracellular
-  and 13 of 26 extracellular), then the 12 most common others of each lifestyle. Within
-  a block, rows are ordered by the number of parasites and ties by the median odds
-  ratio. A process is left out if it shares at least half of its annotated human
-  proteins with a row already chosen. Hatching marks a process that cannot be
-  enriched in that lifestyle, because the pool it is tested against holds too few (at
-  most 10) or too many (at least 500) proteins annotated to it.}
+  in at least half of the parasites of each lifestyle, then for each lifestyle the 12
+  other processes enriched in the most genera. A process sharing at least half of its
+  proteins with a row already shown is left out. Hatching marks a process that cannot
+  be tested in that lifestyle, because its pool holds too few ($\le 10$) or too many
+  ($\ge 500$) annotated proteins.}
   \label{fig:parasite_go}
 \end{figure}
-Seven processes are enriched in at least half of the parasites of each lifestyle.
-Three are membrane traffic: vesicle fusion (11 intracellular and 14 extracellular
-parasites, from 6 and 13 genera), lysosomal transport (14 and 14, from 5 and 14
-genera) and Golgi vesicle transport (11 and 18, from 6 and 14 genera).
-Intracellular parasites have to manage the host endolysosomal system around their
-vacuole, and extracellular helminths release extracellular vesicles that host
-cells take up~\todo{cite Buck et al.\ 2014}, so both kinds of parasite engage host
-membrane traffic, by different routes. Unlike the host fusion machinery of
-Figure~\ref{fig:shared_ogs}, these three processes do not rest on the parasites'
-own SNAREs: 8 of the 11 intracellular parasites enriched for vesicle fusion, 12
-of the 14 for lysosomal transport and all 11 for Golgi vesicle transport still
-reach them through other parasite proteins. Two are adhesion, cell spreading on a
-substrate (11 and 23) and basement membrane organisation (9 and 20), which fit the
-laminins and integrins of Figure~\ref{fig:shared_ogs}. The process annotated as
-involved in interaction with the host (9 and 25) is built from the same kind of
-cell-surface receptor: the integrins, dystroglycan and NPC1 discussed above,
-together with EGFR and neuropilin-1. The last, regulation of protein localization
-to membrane (9 and 17), rests on only 3 intracellular genera.
+\todo{Upset plot of the number of shared enriched processes at genus level,
+lifestyle-specific enriched processes or genus specific.}
 
-The 26 extracellular parasites otherwise mostly reach the cell surface and lipid
-metabolism. All 26 are enriched for cell--substrate adhesion (21 of 21 genera), 24
-for integrin-mediated signalling (19) and 23 for cholesterol metabolism (18). Many
-of these worms penetrate and migrate through host tissue: schistosome cercariae
-enter through the skin, hookworm and \textit{Strongyloides} larvae travel through
-skin and lungs to the intestine, and filarial worms settle in lymphatics or
-subcutaneous tissue. Adhesion and integrin signalling are also how host immune
-cells are recruited to and around the parasite. Several of the lipid rows overlap:
-protein-containing complex remodelling, foam cell differentiation and arachidonic
-acid secretion all hold the same secreted phospholipases A2, the first two also
-apolipoprotein B, so they should not be read as separate processes, nor the foam
-cell term as a finding about macrophages. Neuron development and cell motility are
-also enriched in most extracellular parasites (21 and 20; Supplementary Table~S6),
-but are too broad to be drawn. The enrichment for neuron development largely comes
-from the axon-guidance receptors above, and the proteins most parasites reach in
-neuromuscular junction development (20) are APP, laminin $\beta$2, ERBB2 and agrin,
-so both reflect shared metazoan signalling and adhesion families as much as neural
-tropism.
+Seven processes were enriched in at least 50\% of the parasites in each
+lifestyle, primarily involving membrane trafficking (vesicle fusion, lysosomal
+transport and Golgi vesicle transport). Unlike the fusion machinery described
+in Figure~\ref{fig:shared_ogs}, these enriched processes do not rely solely on
+parasite-encoded SNAREs; rather, most parasites interact with these processes
+through distinct accessory proteins. Furthermore, two processes, cell spreading
+on a substrate and basement membrane organization, mirror the laminin and
+integrin interactions described in Figure~\ref{fig:shared_ogs}, as these
+pathways rely on the same cell-surface receptors. The broad term ``biological
+process involved in interaction with host'' was enriched in 25 extracellular and
+9 intracellular parasites. A seventh process, the
+regulation of protein localization to the membrane, was enriched in only 3
+intracellular genera.
 
-Among the intracellular parasites, autophagy is the most shared: all 16 with an
-enriched process are enriched for autophagosome maturation (7 of 8 genera) and 15
-for autophagosome assembly (6). The proteins most parasites reach in response to
-starvation and mitochondrion organisation are the same LC3 and GABARAP proteins and
-ULK1, so these rows partly repeat this signal. Autophagy is a cell-autonomous defence against
-intracellular pathogens, and intracellular parasites both evade and exploit it. The
-vacuole of \textit{Plasmodium} liver stages is decorated with host LC3, which the
-parasite tolerates and may use to acquire nutrients~\todo{cite Prado et al.\ 2015;
-Real et al.\ 2018}; host autophagy promotes \textit{T.~cruzi}
-invasion~\todo{cite Romano et al.\ 2009}; and \textit{T.~gondii} keeps its vacuole
-out of reach of autophagic killing~\todo{cite}. Seven of the 12 rows of this block
-cannot be tested in extracellular parasites, whose pool holds too few of their
-proteins, so their absence there is not evidence of a difference. The spliceosome is
-less widely shared than the species count suggests. RNA splicing and U2-type
-prespliceosome assembly (Supplementary Table~S6) are enriched in the five
-\textit{Trichinella} species, the three \textit{Plasmodium} species,
-\textit{L.~braziliensis} and \textit{T.~cruzi}, which is 10 parasites but only 3
-genera, and the proteins most parasites reach in ribonucleoprotein complex assembly
-(13 parasites) are largely splicing proteins. For \textit{Trichinella} this is biologically conceivable: the larva
-reprogrammes the infected muscle cell, and its secreted products accumulate in the
-host nuclei~\todo{cite Despommier}. For \textit{Plasmodium} in erythrocytes, which
-have no nucleus, it is not, and we return to these links in the case study below.
+Extracellular parasites mostly interact with the cell surface and participate in
+lipid metabolism: all 26 were enriched for cell--substrate adhesion, 24 for
+integrin-mediated signalling, and 23 for cholesterol metabolism. Several lipid
+metabolism rows involve the same secreted phospholipases A2 and should be
+considered functionally related rather than independent processes.
+
+Among intracellular parasites, autophagy is the most common process: all 16
+parasites with enriched processes were enriched for autophagosome maturation,
+and 15 for autophagosome assembly. Many of these rows are redundant, as they
+represent the same core proteins (e.g.\ LC3, GABARAP and ULK1) involved in
+``starvation'' and ``mitochondrion'' pathways. The SNARE and exocytosis rows,
+enriched in 6 of the 8 intracellular genera, rest on the same host SNAREs as
+vesicle fusion (VAMPs, SNAP23/29/47 and $\alpha$-SNAP), despite the
+``synaptic'' in some of their names.
+
+Finally, six of the 12 intracellular rows were not testable in extracellular
+parasites, and their absence should not be interpreted as a biological
+difference. The lifestyle blocks are ranked by genera rather than species, so
+that a genus with many species, such as \textit{Plasmodium} or
+\textit{Trichinella}, cannot fill a block on its own.
 
 \subsection{Comparing the hosts of one parasite}
-Ten parasites were predicted against more than one host, and the hosts play
-different roles in their life cycles. Rats are the definitive hosts of
-\textit{Hymenolepis diminuta} and \textit{Angiostrongylus cantonensis}, and
-wild rodents of \textit{A.~costaricensis}; humans are accidental hosts, in
-which \textit{A.~cantonensis} larvae stray into the brain and cause eosinophilic
-meningitis~\todo{cite}. Pigs are a main source of human trichinellosis. Mice
-and rats are laboratory models: for \textit{Nippostrongylus brasiliensis},
-\textit{Trichinella} and \textit{Leishmania braziliensis}, and, in the case of
-the rodent malaria parasites \textit{Plasmodium berghei} and
-\textit{P.~yoelii}, for the biology of \textit{P.~falciparum} itself. To
-compare the hosts, we compare links between orthologous groups rather than
-individual PPIs, since the host proteins differ
-(Figure~\ref{fig:multi_host}).
+We studied ten parasites that interact with multiple hosts, though not all are
+considered natural hosts. For instance, rats serve as definitive hosts for
+\textit{Hymenolepis diminuta} and \textit{Angiostrongylus cantonensis}, and wild
+rodents for \textit{A.~costaricensis}. Humans are accidental hosts for
+\textit{A.~cantonensis}, where larvae can migrate to the brain and cause
+eosinophilic meningitis~\todo{ref}. Pigs are a main source of human
+trichinellosis, while mice and rats serve as established laboratory models for
+\textit{Nippostrongylus brasiliensis} and \textit{P.~yoelii}, and for
+\textit{P.~falciparum}. To account for host-specific protein variations, we
+compared interactions between orthologous groups rather than individual PPIs
+(Figure~\ref{fig:multi_host}; \emph{Compare hosts} in the web resource).
 
 % paper/figures/multi_host.pdf is generated: `make figures`.
 \begin{figure}[htbp]
@@ -728,52 +648,31 @@ individual PPIs, since the host proteins differ
   filter, or removed by the DeepLoc filter.}
   \label{fig:multi_host}
 \end{figure}
-Most of each interactome is shared between hosts
-(Figure~\ref{fig:multi_host}A). This is expected, since the host proteins most
-often reached are conserved across mammals, and it is consistent with the
-ability of these parasites to complete, or at least begin, their development
-in several mammals. Where the hosts differ, the host with fewer links is often
-the natural one, such as rat for \textit{H.~diminuta} and pig for
-\textit{Trichinella} (Figure~\ref{fig:multi_host}B), the opposite of what one
-would expect if the differences reflected adaptation to that host.
 
-\textit{P.~berghei} and \textit{P.~yoelii} are natural parasites of African
-thicket rats and complete the same liver and blood stages in laboratory mice
-and rats~\todo{cite}. Their interactomes are accordingly among the most
-consistent between hosts, and most of what differs is lost from rat at the
-expression filter. \todo{Expand the malaria comparison in mouse and rat.}
+Most of the interactomes are shared between hosts
+(Figure~\ref{fig:multi_host}A), which is expected given the high level of
+evolutionary conservation of host proteins across mammals. Notably, 75\% of the
+links missing from a specific host were lost at the TISSUES filter
+(Figure~\ref{fig:multi_host}B); this correlates with the quality of tissue
+annotations for each host (Supplementary
+Figure~\ref{fig:tissues_coverage}). For instance, rat has no annotation for
+blood, skin and stomach, and contains eight times fewer intestinal annotations
+than mouse. These gaps result in the loss of predicted links for parasites
+infecting these tissues, such as \textit{Cryptosporidium muris} (stomach,
+intestine), \textit{Hymenolepis diminuta} (small intestine) and
+\textit{Angiostrongylus costaricensis} (blood, intestine). Similarly, the pig
+proteome has lower coverage in the TISSUES database than human (about half, for
+instance, for intestine), affecting the analysis of the two
+\textit{Trichinella} species.
 
-Three quarters of the links missing from a host are lost at the TISSUES filter,
-and these losses follow how well each host's infected tissues are annotated
-(Supplementary Figure~\ref{fig:tissues_coverage}). Rat, for instance, has no
-annotation for blood, skin or stomach, which costs it links of the parasites
-living there, whereas \textit{A.~cantonensis}, which infects the well-annotated
-lung and brain, loses few. Pig covers every tissue \textit{Trichinella} infects,
-but with fewer proteins per tissue. Most of the differences between hosts thus
-reflect differences in annotation rather than biology.
+Using multiple hosts can therefore reveal candidate interactions that are
+otherwise hidden by missing annotations in TISSUES. For example, human lacks
+nose and macrophage annotations, and therefore misses links for
+\textit{Leishmania braziliensis}, which infects these tissues. The mouse network
+keeps these links, because TISSUES contains annotations for macrophage in mouse.
 
-This is where having several hosts becomes useful, because one host can reveal
-candidate interactions that the annotation of another hides. Human has no nose
-or macrophage annotations, although the nasal mucosa is the site of
-mucocutaneous leishmaniasis and macrophages are the cells the parasite lives
-in~\todo{cite}, and it loses links of \textit{Leishmania braziliensis} at this
-filter that mouse carries. Nearly all of these are reached in mouse through a protein
-annotated in macrophages, and most of their human orthologues are detected in
-macrophage clusters of the Human Protein Atlas, making them candidate human
-interactions that the human network alone misses. ATG14, for example, is linked
-to the parasite's ATG8C proteins in mouse and, among the infected tissues, is
-annotated there only in macrophages, yet it is also expressed in human
-macrophages. Mouse plays the same role for rat in the blood stage of the rodent
-malaria parasites.
-
-Comparing hosts also helps in choosing and interpreting a laboratory model.
-Links shared by a model and a target host are those that the model could be
-used to study, and they make up most of each interactome. Only a few links are
-lost because the host has no member of the orthologous group, and these are the
-candidates for genuine host differences: a host that lacks a parasite's target
-cannot be reached through it. Their small number suggests that the conserved
-core of these host--parasite interactions is largely the same across the mammals
-studied. \todo{Name the host groups behind the pig and rat losses?}
+\todo{Examples of interactions that are host-specific -- what are their
+functions?}
 
 \subsection{Case study: \textit{P.~falciparum}}
 \textit{P.~falciparum} causes most malaria deaths. Its life cycle in humans
@@ -859,48 +758,6 @@ interaction cannot take place in a mature, anucleate erythrocyte. Both belong
 to the host's response to oxidative and heme stress during the blood
 stage~\todo{cite}, so the link is worth noting as a hypothesis about the
 erythroid lineage rather than as a contact in the circulating cell.
-
-% paper/figures/web_interface.png is built from screenshots of the app: `make figures`.
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/web_interface}
-  \caption{The web resource: network page, for \textit{Trypanosoma cruzi} in
-  \textit{Homo sapiens} at a confidence score of at least 0.7, restricted to the
-  heart. \textbf{(A)} The host, parasite, confidence score, tissues and
-  cell-type expression are chosen beside a body map of the predicted
-  interactions per infected organ. \textbf{(B)} The network, whose host
-  proteins can be restricted by DeepLoc localisation; hovering over a link
-  names its proteins and confidence score. \textbf{(C)} Clicking a link opens
-  the AlphaFold models of its parasite and host protein, coloured by pLDDT,
-  with the STRING link between orthologous groups it was transferred from;
-  shown for Q4D3L1--DR1, the link with the highest ipSAE in
-  Supplementary Figure~\ref{fig:alphafold_direct}. \textbf{(D)} Gene Ontology biological
-  processes enriched among the host proteins of the network; the page also
-  tests the parasite proteins, and lists every tested process and its place in
-  the GO hierarchy. The network, interaction table and enrichment results can
-  each be downloaded.}
-  \label{fig:web_interface}
-\end{figure}
-
-\subsection{The web resource}
-The predicted networks are made available through an interactive web resource
-hosted at \url{https://orthohpi.streamlit.app/}.
-
-\todo{Network page: subnetworks filtered on tissue, cell type, host protein
-localization, prediction score\ldots\ downloadable tables. Calculate GO
-enrichment for the subnetworks. Click on an edge in the network to view the
-AlphaFold models for the proteins in the predicted interaction and download
-FASTA files.}
-
-\todo{Home page.}
-
-\todo{Parasites of a host page: investigate the similarity between host
-interactors for pairs of parasites -- get a list of shared host interactors for
-a specific pair of parasites.}
-
-\todo{Multi-host page: investigate the shared host orthologous groups for the
-different hosts. Get a table of the reasons why some interactions are missing
-from one host.}
 
 \section{Discussion}
 \todo{Complexes: STRING interactions can mean that they are part of the same

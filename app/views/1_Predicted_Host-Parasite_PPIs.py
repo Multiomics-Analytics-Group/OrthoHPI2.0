@@ -1286,7 +1286,9 @@ with nav.body:
             table = search_table(table, search)
             if search.strip() and table.empty:
                 st.info(f"No interaction holds '{search}'.")
-            st.dataframe(table, width='stretch', height=TABLE_HEIGHT, hide_index=True)
+            st.dataframe(table, width='stretch', height=TABLE_HEIGHT, hide_index=True,
+                         column_config={TABLE_COLUMN_NAMES['weight']: st.column_config.NumberColumn(
+                             help=web_utils.SCORE_HELP)})
             st.download_button(
                 label="Download Network Table",
                 data=utils.convert_df(name_the_selection(table, selected_parasite,

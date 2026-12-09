@@ -514,6 +514,9 @@ def require_selection(title, host=False, parasite=False, back=None):
 
 # the confidence score is shared across pages the same way as the host
 MIN_SCORE, MAX_SCORE, DEFAULT_SCORE = 0.35, 0.9, 0.35
+SCORE_HELP = ('The mean of the STRING experimental and database scores of the interaction '
+              'between the two orthologous groups. A link is kept only if one of them is at '
+              'least 0.7, so the score starts at 0.35.')
 SCORE_STATE_KEY = 'selected_score'
 SCORE_WIDGET_KEY = 'selected_score_widget'
 
@@ -523,7 +526,8 @@ def score_slider():
     if SCORE_WIDGET_KEY not in st.session_state:
         st.session_state[SCORE_WIDGET_KEY] = st.session_state.get(SCORE_STATE_KEY, DEFAULT_SCORE)
 
-    score = st.slider('Confidence score', MIN_SCORE, MAX_SCORE, key=SCORE_WIDGET_KEY)
+    score = st.slider('Confidence score', MIN_SCORE, MAX_SCORE, key=SCORE_WIDGET_KEY,
+                      help=SCORE_HELP)
     st.session_state[SCORE_STATE_KEY] = score
 
     return score

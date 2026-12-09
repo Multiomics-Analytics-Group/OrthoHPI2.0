@@ -62,16 +62,42 @@
         color: #6b7785;
         pointer-events: none;
       }
+      /* shown when the page is scrolled over the network, which does not zoom it */
+      #zoom-hint {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: rgba(31, 41, 55, 0.45);
+        color: #ffffff;
+        font-family: 'Source Sans Pro', -apple-system, 'Segoe UI', sans-serif;
+        font-size: 17px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      #zoom-hint.shown {
+        opacity: 1;
+      }
       #loading[hidden] {
         display: none;
       }
-      /* the button that expands the network over the whole window, shown in the corner
-         while the pointer is over the network, as on the figures */
-      #expand {
+      /* the buttons that reset the zoom and expand the network over the whole window,
+         shown in the corner while the pointer is over the network, as on the figures */
+      #tools {
         position: absolute;
         top: 8px;
         right: 8px;
         z-index: 4;
+        display: flex;
+        gap: 4px;
+      }
+      .tool {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -86,12 +112,15 @@
         opacity: 0;
         transition: opacity 0.15s;
       }
-      #frame:hover #expand,
-      #expand:focus-visible,
-      body.expanded #expand {
+      .tool[hidden] {
+        display: none;
+      }
+      #frame:hover .tool,
+      .tool:focus-visible,
+      body.expanded .tool {
         opacity: 1;
       }
-      #expand:hover {
+      .tool:hover {
         color: #1f2937;
         background: #eef1f5;
       }
@@ -117,7 +146,17 @@
     <div id="frame" style="position: relative">
       <div id="mynetwork"></div>
       <div id="loading">Loading network…</div>
-      <button id="expand" type="button" title="Expand" hidden>
+      <div id="zoom-hint"></div>
+      <div id="tools">
+      <button id="reset" class="tool" type="button" title="Reset zoom" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+             stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+             stroke-linejoin="round">
+          <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9" />
+          <path d="M2.5 2v3h3" />
+        </svg>
+      </button>
+      <button id="expand" class="tool" type="button" title="Expand" hidden>
         <svg class="enlarge" width="16" height="16" viewBox="0 0 16 16" fill="none"
              stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" />
@@ -127,6 +166,7 @@
           <path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4" />
         </svg>
       </button>
+      </div>
     </div>
     <div id="unavailable" hidden>
       The network could not be drawn: vis-network.min.js did not load.
@@ -138,6 +178,7 @@
         var unavailable = document.getElementById('unavailable');
         var loading = document.getElementById('loading');
         var expandButton = document.getElementById('expand');
+        var resetButton = document.getElementById('reset');
         // the iframe the network is drawn in, which is served from the same origin as the
         // page and so can be laid over it
         var iframe = null;
@@ -362,9 +403,36 @@
             network.on('blurEdge', onBlur);
           }
           expandButton.hidden = iframe === null;
+          resetButton.hidden = false;
           fitWhenSettled(network);
         }
 
+        // scrolling over the network scrolls the page, as it would anywhere else on it;
+        // zooming takes ctrl or cmd held, which is also what a trackpad pinch sends.
+        // Caught on the way down, before it reaches the canvas vis.js listens on.
+        var zoomHint = document.getElementById('zoom-hint');
+        var isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+        zoomHint.textContent = 'Use ' + (isMac ? '⌘' : 'Ctrl') + ' + scroll to zoom';
+        var hintTimer = null;
+        container.addEventListener('wheel', function (event) {
+          if (isExpanded() || event.ctrlKey || event.metaKey) {
+            zoomHint.classList.remove('shown');
+            return;
+          }
+          event.stopPropagation();
+          zoomHint.classList.add('shown');
+          clearTimeout(hintTimer);
+          hintTimer = setTimeout(function () {
+            zoomHint.classList.remove('shown');
+          }, 1200);
+        }, true);
+
+        // back to the view the network opened with
+        resetButton.addEventListener('click', function () {
+          if (network !== null) {
+            fitNetwork(network);
+          }
+        });
         expandButton.addEventListener('click', function () {
           setExpanded(!isExpanded());
         });

@@ -73,6 +73,10 @@ GO_TREEMAP_ROOT_ID = '__all_enriched_processes__'
 GO_TREEMAP_ROOT_LABEL = 'All enriched processes'
 # the layout spaces the proteins widely; a shorter canvas only shrinks the whole network
 NETWORK_HEIGHT = 750
+# steps of physics before the network is drawn and frozen. The repulsion layout compares
+# every pair of nodes on each step, so the largest networks take seconds per hundred steps;
+# past this many their look hardly changes
+LAYOUT_ITERATIONS = 400
 # height of each structure viewer in the interaction dialog
 VIEWER_HEIGHT = 400
 
@@ -241,6 +245,17 @@ def style_network(net):
         edge['color'] = {'color': EDGE_COLOR,
                          'highlight': EDGE_ACCENT_COLOR,
                          'hover': EDGE_ACCENT_COLOR}
+
+
+def set_layout(net):
+    '''The physics that lays the network out.'''
+    net.repulsion(node_distance=420, central_gravity=0.33,
+                  spring_length=110, spring_strength=0.10,
+                  damping=0.95)
+    net.options.physics.stabilization.iterations = LAYOUT_ITERATIONS
+    # vis.js starts the nodes at random; seeded, a network comes out the same on every draw,
+    # and the enrichment network as the one above it
+    net.options.layout = {'randomSeed': 1}
 
 
 def generate_node_labels(df, annotations):
@@ -1133,9 +1148,7 @@ for host_taxid in selected_taxids:
     net = GraphNetwork(height=f'{NETWORK_HEIGHT}px', width="100%",
                        bgcolor=NETWORK_BACKGROUND, font_color=LABEL_FONT_COLOR)
     net.from_nx(G)
-    net.repulsion(node_distance=420, central_gravity=0.33,
-                  spring_length=110, spring_strength=0.10,
-                  damping=0.95)
+    set_layout(net)
     style_network(net)
     networks.append((host_taxid, config['hosts'][int(host_taxid)]['label'],
                      host_df, G, net))
@@ -1429,6 +1442,7 @@ with nav.body:
                               bgcolor=NETWORK_BACKGROUND, font_color=LABEL_FONT_COLOR)
                 net.from_nx(G)
                 G = None
+                set_layout(net)
                 style_network(net)
                 html_data = net.generate_html()
                 nodes, edges = net.get_network_data()[:2]

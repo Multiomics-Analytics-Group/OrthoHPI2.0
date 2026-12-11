@@ -293,7 +293,7 @@
         // vis.js leaves the network wherever the physics put it, which is a clump in the
         // middle of whatever canvas it was given. Zooming to the extent of the nodes once
         // they have settled is what makes the network fill the space instead.
-        function fitWhenSettled(net) {
+        function fitWhenSettled(net, options) {
           var fitted = false;
 
           function fit() {
@@ -303,12 +303,18 @@
               return;
             }
             fitted = true;
+            // the physics would otherwise go on spreading the network out, past the
+            // extent it was just zoomed to; dragging a node starts it again
+            net.stopSimulation();
             fitNetwork(net);
           }
 
           net.once('stabilizationIterationsDone', fit);
-          // physics can be switched off, in which case the event above never fires
-          setTimeout(fit, 4000);
+          // physics can be switched off, in which case the event above never fires. Not
+          // a timeout, which would cut short the layout of a large network
+          if (!stabilizes(options)) {
+            setTimeout(fit, 0);
+          }
         }
 
         // zooms to the extent of the nodes, within the box the network has now
@@ -339,13 +345,19 @@
           });
         }
 
+        // whether vis.js lays the network out before drawing it, and so fires
+        // stabilizationIterationsDone
+        function stabilizes(options) {
+          var physics = (options || {}).physics || {};
+          var stabilization = physics.stabilization;
+          return !(physics.enabled === false || stabilization === false
+                   || (stabilization && stabilization.enabled === false));
+        }
+
         // vis.js draws nothing until the physics has settled, so the box says how far it
         // has got instead of standing empty
         function showLoading(net, options) {
-          var physics = (options || {}).physics || {};
-          var stabilization = physics.stabilization;
-          if (physics.enabled === false || stabilization === false
-              || (stabilization && stabilization.enabled === false)) {
+          if (!stabilizes(options)) {
             loading.hidden = true;
             return;
           }
@@ -404,7 +416,7 @@
           }
           expandButton.hidden = iframe === null;
           resetButton.hidden = false;
-          fitWhenSettled(network);
+          fitWhenSettled(network, args.options);
         }
 
         // scrolling over the network scrolls the page, as it would anywhere else on it;

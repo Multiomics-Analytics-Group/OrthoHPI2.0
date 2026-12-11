@@ -295,21 +295,27 @@ def count_interactions(df, figure_tissues):
     return counts['Organ'].value_counts().to_dict()
 
 
+def lowest_count(counts):
+    '''The smallest count above zero, where the colour scale starts.'''
+    return min((count for count in counts.values() if count), default=0)
+
+
 def color_scale(counts):
     '''
     Splits the interaction counts into the shades of the palette, over the range the
-    figure actually spans rather than a fixed one, so that a small network is not drawn
-    uniformly pale.
+    figure actually spans, from the quietest organ to the busiest, so that organs of a
+    similar count still differ in shade.
     '''
     highest = max(counts.values(), default=0)
     if highest == 0:
         return [], 0
+    lowest = lowest_count(counts)
 
     edges = []
     for i in range(len(PALETTE)):
         # each bin covers the same factor and never repeats the previous bound
-        upper = max(round(highest ** ((i + 1) / len(PALETTE))),
-                    edges[-1] + 1 if edges else 1)
+        upper = max(round(lowest * (highest / lowest) ** ((i + 1) / len(PALETTE))),
+                    edges[-1] + 1 if edges else lowest)
         if upper >= highest:
             edges.append(highest)
             break
@@ -427,10 +433,10 @@ def compact_human_views(svg):
             + ''.join(views) + '</div>')
 
 
-def legend_html(bounds, compact=False):
+def legend_html(bounds, lowest, compact=False):
     '''The colour bins as a row of swatches, labelled with the counts they stand for.'''
     swatches = []
-    previous = 0
+    previous = lowest - 1
     swatch_height = 10 if compact else 14
     label_size = '0.65rem' if compact else '0.7rem'
     for upper, color in bounds:
@@ -547,7 +553,7 @@ def show_body_figure(config, data_dir, df, taxids, selected_tissues=None,
             else:
                 st.markdown(figure, unsafe_allow_html=True)
             if highest and not shared_color_scale:
-                st.markdown(legend_html(bounds), unsafe_allow_html=True)
+                st.markdown(legend_html(bounds, lowest_count(counts)), unsafe_allow_html=True)
                 st.caption('Predicted interactions in the tissue')
             else:
                 if not highest:
@@ -555,4 +561,5 @@ def show_body_figure(config, data_dir, df, taxids, selected_tissues=None,
                                'an organ this parasite infects.')
 
     if shared_color_scale and shared_bounds:
-        st.markdown(legend_html(shared_bounds, compact=True), unsafe_allow_html=True)
+        st.markdown(legend_html(shared_bounds, lowest_count(shared_counts), compact=True),
+                    unsafe_allow_html=True)

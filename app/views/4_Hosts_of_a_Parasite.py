@@ -91,10 +91,11 @@ with nav.body:
                 index=[short_name(host) for host in all_hosts],
                 columns=[ABSENT_GROUP, NOT_EXPRESSED, OUT_OF_REACH], fill_value=0)
             counts = counts.loc[:, counts.sum() > 0]
-            counts.insert(0, 'Missing links', counts.sum(axis=1))
+            counts.insert(0, 'Missing interactions', counts.sum(axis=1))
             st.dataframe(counts.rename_axis('Host').reset_index(), width='content',
                          hide_index=True)
-            with st.expander(f'Missing links ({len(reasons)})'):
+            with st.expander(f'Interactions found in some hosts but missing from others '
+                             f'({len(reasons)})'):
                 st.dataframe(reasons, width='stretch', height=400, hide_index=True)
         elif reasons is None:
             st.caption('Run `python scripts/build_host_orthologs.py` to add the check '

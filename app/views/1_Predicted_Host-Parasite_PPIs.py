@@ -545,21 +545,26 @@ def style_cell_type_figure(figure, blocks):
     return figure
 
 
-def generate_cell_type_bars(marks, blocks):
+def generate_cell_type_bars(marks, blocks, selected=()):
     '''
     The predicted interactions of the network counted per cell type, in the blocks of
     the tissue the cell types belong to: where the parasite is predicted to meet the
-    host most often, read in one glance.
+    host most often, read in one glance. Selected cell types are coloured and the rest
+    muted.
     '''
     columns = [column for _, block in blocks for column in block]
     counted = (marks.drop_duplicates(['column', 'source', 'target_name'])
                     .groupby(['column', 'Tissue', 'Cell type'], observed=True).size()
                     .rename('interactions').reset_index())
+    # in the order of the columns, so the colours below line up with the bars
+    counted = counted.set_index('column').loc[columns].reset_index()
 
     figure = px.bar(counted, x='column', y='interactions',
                     category_orders={'column': columns},
                     custom_data=['Cell type', 'Tissue'])
-    figure.update_traces(marker_color=EDGE_ACCENT_COLOR,
+    colors = [EDGE_ACCENT_COLOR if not selected or cell_type in selected else MUTED_COLOR
+              for cell_type in counted['Cell type']]
+    figure.update_traces(marker_color=colors,
                          hovertemplate='<b>%{customdata[0]}</b> (%{customdata[1]})<br>'
                                        'Predicted interactions: %{y}<extra></extra>')
     figure.update_yaxes(title='predicted interactions')
@@ -1097,6 +1102,8 @@ with nav.side:
 
     # cell types are offered on their own; picking tissues first narrows what is offered
     expression = web_utils.expression_slider('net_expression')
+    # the cell type bars are drawn before the cell type filter, which they highlight
+    df_cell_bars = df_select
     cell_type_counts = generate_cell_type_filters(df_select, score, expression)
     if len(cell_type_counts) > 0:
         # a cell type the new score or expression leaves empty drops out of the choice
@@ -1138,6 +1145,7 @@ with nav.side:
                           > web_utils.DEEPLOC_CUTOFFS[c]
                           for c in selected_surface], axis=1).any(axis=1)
         df_select = df_select[df_select['target'].map(over).fillna(False)]
+        df_cell_bars = df_cell_bars[df_cell_bars['target'].map(over).fillna(False)]
 
 annotations = web_utils.load_protein_annotations(data_dir)
 for host_taxid in selected_taxids:
@@ -1266,7 +1274,7 @@ with nav.body:
 
     with st.container():
         if df_select is not None:
-            marks, blocks = cell_type_marks(df_select, score, expression)
+            marks, blocks = cell_type_marks(df_cell_bars, score, expression)
             if marks is not None:
                 nav.subheader(
                     'Cell types expressing the host proteins', 'cell-types',
@@ -1279,10 +1287,13 @@ with nav.body:
                          'cell is annotated separately in each tissue. Cell-type annotation is '
                          'available for human (HPA), mouse (Tabula Muris Senis) and pig (Pig '
                          'Cell Atlas).')
-                show_active_filters(page_filters)
+                show_active_filters([f for f in page_filters if f[0] != 'cell type'])
                 st.caption('How many interactions involve host proteins expressed in each cell '
-                           'type of the infected tissues.')
-                st.plotly_chart(generate_cell_type_bars(marks, blocks), width='stretch')
+                           'type of the infected tissues.'
+                           + (' The selected cell types are highlighted.'
+                              if selected_cell_types else ''))
+                st.plotly_chart(generate_cell_type_bars(marks, blocks, selected_cell_types),
+                                width='stretch')
 
     with st.container():
         if df_select is not None:

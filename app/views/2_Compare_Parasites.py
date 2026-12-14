@@ -8,7 +8,6 @@ from multi_host import common_name
 import streamlit as st
 import numpy as np
 import pandas as pd
-import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
@@ -57,11 +56,11 @@ LOCALISATION_COLORS = {**web_utils.LOCALISATION_COLORS, NO_LOCALISATION: '#f0f0f
 @st.cache_resource(show_spinner=False)
 def load_tissue_expression(data_dir):
     '''
-    The tissue and cell-type table keyed by host protein, shared rather than copied on
-    every call; only ever read.
+    The tissues each host protein is expressed in, shared rather than copied on every
+    call; only ever read.
     '''
     tissues = pd.read_parquet(f'{data_dir}/tissues_cell_types.parquet',
-                              columns=['Gene', 'Tissue', 'Cell type', 'nCPM'])
+                              columns=['Gene', 'Tissue']).drop_duplicates()
 
     return tissues.rename({'Gene': 'target'}, axis=1)
 
@@ -79,8 +78,8 @@ def infected_tissues(config):
 @st.cache_resource(show_spinner=False, max_entries=4)
 def get_infected_tissue_expression(data_dir, config, host_taxids):
     '''
-    Every prediction against the host, with the cell types its host protein is expressed
-    in within the tissues its parasite infects. Joined once a host, at every score, so a
+    Every prediction against the host, with the tissues its parasite infects that its
+    host protein is expressed in. Joined once a host, at every score, so a
     new threshold only filters it; shared rather than copied, and only ever read.
     '''
     predictions = web_utils.get_host_predictions(data_dir, host_taxids)[
@@ -94,25 +93,18 @@ def get_infected_tissue_expression(data_dir, config, host_taxids):
 
 
 @st.cache_data(show_spinner=False)
-def count_interactions_per_tissue(data_dir, config, host_taxids, score=MIN_SCORE,
-                                  expression=web_utils.CELL_TYPE_CUTOFF):
+def count_interactions_per_tissue(data_dir, config, host_taxids, score=MIN_SCORE):
     '''
-    Predicted interactions per parasite and tissue, and per parasite, tissue and cell
-    type, keeping only the tissues each parasite is known to infect
-    (config['parasites']).
+    Predicted interactions per parasite and tissue, keeping only the tissues each
+    parasite is known to infect (config['parasites']).
     '''
     aux = get_infected_tissue_expression(data_dir, config, host_taxids)
     aux = aux[aux['weight'] >= score]
 
     # keyed by display gene name so aliases of the same host gene do not inflate the counts
-    def pairs(frame, *level):
-        return (frame.drop_duplicates(list(level) + ['source', 'target_name'])
-                     .groupby(list(level), observed=True).size()
-                     .rename('interactions').reset_index())
-
-    return (pairs(aux, 'taxid1_label', 'Tissue'),
-            pairs(web_utils.keep_expressed_cell_types(aux, expression), 'taxid1_label', 'Tissue',
-                  'Cell type'))
+    return (aux.drop_duplicates(['taxid1_label', 'Tissue', 'source', 'target_name'])
+               .groupby(['taxid1_label', 'Tissue'], observed=True).size()
+               .rename('interactions').reset_index())
 
 
 def plot_room(labels, column):
@@ -215,40 +207,6 @@ def generate_tissue_dots(per_tissue, groups, group_order, lifestyles, palette, c
 
 
 @st.cache_data(show_spinner=False)
-def generate_cell_type_bars(per_cell_type, tissue, groups, palette):
-    '''
-    The cell types of one tissue, each a bar of the interactions predicted there, split
-    by taxonomic group.
-    '''
-    data = per_cell_type[per_cell_type['Tissue'] == tissue].copy()
-    data['group'] = data['taxid1_label'].map(lambda p: groups.get(p, UNKNOWN_GROUP))
-    data['parasite'] = data['taxid1_label'].map(lambda p: f'{p[0]}. {p.split(" ")[1]}')
-    totals = data.groupby('Cell type')['interactions'].sum().sort_values(ascending=False,
-                                                                        kind='stable')
-    cell_types = list(totals.index)
-
-    figure = px.bar(data, x='interactions', y='Cell type', color='group', orientation='h',
-                    color_discrete_map=palette, category_orders={
-                        'Cell type': cell_types,
-                        'group': [g for g in palette if g in set(data['group'])]},
-                    custom_data=['taxid1_label'])
-    # plotly 5 gives each group an offsetgroup of its own, which sets the groups side by
-    # side instead of stacking them; two parasites of one group would read as a single
-    # bar without a line to part them
-    figure.update_traces(offsetgroup=None, marker_line=dict(color='white', width=1),
-                         hovertemplate='%{y}<br>%{customdata[0]}<br>predicted interactions: '
-                                       '%{x}<extra></extra>')
-    figure.update_layout(height=max(320, 26 * len(cell_types) + 160), plot_bgcolor='white',
-                         margin=dict(l=0, r=0, t=10, b=10), legend_title_text='',
-                         legend=dict(orientation='h', yanchor='bottom', y=1.01, x=0),
-                         xaxis_title='predicted interactions', yaxis_title=None,
-                         bargap=0.25)
-    # the bars are stacked, so the axis has to reach the total
-    web_utils.count_ticks(figure, totals.max(), showgrid=True, gridcolor='#f0f0f0')
-
-    return figure
-
-@st.cache_data(show_spinner=False)
 def get_tissue_expressed_predictions(data_dir, config, host_taxids, score=MIN_SCORE,
                                      tissue=None):
     '''
@@ -260,7 +218,7 @@ def get_tissue_expressed_predictions(data_dir, config, host_taxids, score=MIN_SC
                                                                'target', 'target_name', 'group1',
                                                                'group2', 'weight']]
     predictions = predictions[predictions['weight'] >= score].drop('weight', axis=1)
-    expressed = load_tissue_expression(data_dir)[['target', 'Tissue']].drop_duplicates()
+    expressed = load_tissue_expression(data_dir)
 
     aux = predictions.drop_duplicates().astype({'taxid1': str})
     aux = pd.merge(aux, expressed, on='target')
@@ -866,7 +824,6 @@ nav = section_nav.SectionNav('parasites_of_host', [
     ('Overlap of the host interactors', 'overlap'),
     ('Most common host orthologous groups', 'shared'),
     ('Interactions per tissue', 'tissues'),
-    ('Interactions per cell type', 'cell-types'),
     ('Enriched GO biological processes', 'processes')])
 with nav.body:
     selected_host, _ = web_utils.require_selection(
@@ -893,14 +850,9 @@ with nav.body:
     shared_similarity = get_shared_interactor_similarity(counted, parasite_groups,
                                                         group_order, lifestyles, order_by)
 
-    per_tissue, per_cell_type = count_interactions_per_tissue(data_dir, config,
-                                                              selected_taxids, score)
+    per_tissue = count_interactions_per_tissue(data_dir, config, selected_taxids, score)
     ranked = per_tissue.groupby('Tissue')['interactions'].sum().sort_values(ascending=False,
                                                                            kind='stable')
-    # the tissues with cell-type data at all, before the expression slider narrows them
-    annotated = set(per_cell_type['Tissue'])
-    # every tissue is offered, so a missing cell-type annotation is reported rather than
-    # guessed at
     choices = list(ranked.index)
 
     nav.subheader(
@@ -1030,34 +982,6 @@ with nav.body:
                                              lifestyles, config.get('parasite_groups', {}),
                                              column),
                         width='stretch')
-
-    if choices:
-        # the description follows the expression slider but sits above it
-        heading = st.empty()
-        st.caption('How many interactions take place in each cell type of a tissue.')
-        with st.container(horizontal=True, gap='large'):
-            tissue = st.selectbox('Tissue', choices, index=0, width=220)
-            with st.container(width=320):
-                expression = web_utils.expression_slider('compare_expression')
-        # written above the selectors once the slider has been read
-        nav.subheader(
-            "Interactions per cell type", 'cell-types', slot=heading,
-            help='Predicted interactions per cell type of the selected tissue, stacked '
-                 'by taxonomic group. A host protein counts towards a cell type where '
-                 f'it is expressed, {web_utils.expression_phrase(expression)}. A '
-                 'protein expressed in several cell types counts in each, so the bars '
-                 'are not a partition of the tissue.')
-        _, expressed = count_interactions_per_tissue(data_dir, config, selected_taxids,
-                                                     score, expression)
-        if tissue in annotated and tissue not in set(expressed['Tissue']):
-            st.info(f'No host protein interacting with these parasites is expressed '
-                    f'{web_utils.expression_phrase(expression)} in a cell type of {tissue}.')
-        elif tissue in annotated:
-            st.plotly_chart(generate_cell_type_bars(expressed, tissue, parasite_groups,
-                                                    config.get('parasite_groups', {})),
-                            width='stretch')
-        else:
-            st.info(f'No single cell data available for {tissue} in {selected_host}.')
 
     nav.subheader(
         "Enriched GO biological processes among the host interactors", 'processes',

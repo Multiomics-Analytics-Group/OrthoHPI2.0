@@ -25,8 +25,8 @@ ABSENT_COLOR = '#e0e0e0'
 # why a host missed a link, in the order explain_host_specific tests them; the paragraph
 # under the bars counts the rows of each
 ABSENT_GROUP = 'orthologous group absent from the host'
-NOT_EXPRESSED = 'removed by the tissue expression filter'
-OUT_OF_REACH = 'removed by the subcellular localisation filter'
+NOT_EXPRESSED = 'not annotated as expressed in tissues the parasite infects'
+OUT_OF_REACH = 'not predicted in a compartment the parasite can reach'
 # most gene symbols in an orthologous group label before the rest are left to the hover
 SYMBOLS_IN_LABEL = 3
 # the label is cut here whatever the count, since parasite proteins without a symbol are

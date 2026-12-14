@@ -867,7 +867,7 @@ nav = section_nav.SectionNav('parasites_of_host', [
     ('Most common host orthologous groups', 'shared'),
     ('Interactions per tissue', 'tissues'),
     ('Interactions per cell type', 'cell-types'),
-    ('Enriched biological processes', 'processes')])
+    ('Enriched GO biological processes', 'processes')])
 with nav.body:
     selected_host, _ = web_utils.require_selection(
         lambda host, _: f'Parasites of {common_name(host)}', host=True, back=nav.back)
@@ -1060,7 +1060,8 @@ with nav.body:
             st.info(f'No single cell data available for {tissue} in {selected_host}.')
 
     nav.subheader(
-        "Enriched biological processes", 'processes',
+        "Enriched GO biological processes among the host interactors", 'processes',
+        label='Enriched GO biological processes',
         help='Gene Ontology biological processes over-represented among the host proteins '
              'each parasite is predicted to reach, tested one parasite at a time as on the '
              "network page: one-sided Fisher's exact test against the host proteins of the "

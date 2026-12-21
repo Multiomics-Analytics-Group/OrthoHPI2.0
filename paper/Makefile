@@ -7,29 +7,22 @@
 # document uses on first build -- that run is slow, later ones are not -- and
 # runs the multi-pass and biber loop itself, so there is nothing else to call.
 #
-#   make refs     re-export refs.bib from Zotero
 #   make tables   regenerate paper/tables/ from config.yml and the data
+#   make references  export the rendered reference list as .txt and .html
 #
-# refs.bib is generated from the "postdoc" collection of the Zotero library.
-# Add or correct a reference in Zotero, then `make refs` -- never edit the .bib.
-# Reading Zotero's database takes no lock, so Zotero can stay open.
-#
-# If Better BibTeX ever gets installed, exporting that collection as Better
-# BibLaTeX with "keep updated" ticked makes the file rewrite itself on every
-# edit and `make refs` redundant. The citation keys match either way.
+# refs.bib is edited by hand; see its header for the key and brace conventions.
 #
 # The workflow figure is an SVG edited in Inkscape and exported to PNG. Every
 # other figure is one rule per build script, which writes the 300-dpi .png the
 # paper includes and, in the same run, an .svg of it.
 
-ZOTERO := ../scripts/zotero_to_bib.py
 # the recipes below run from the repo root (`cd ..`), so this is relative to it
 PYTHON := .venv/bin/python
 INKSCAPE := /Applications/Inkscape.app/Contents/MacOS/inkscape
 
 # The figures the manuscript includes, all as PNGs.
-FIGURES := figures/workflow.png figures/funnel_shares.png figures/networks.png \
-	figures/alphafold_direct.png figures/parasite_similarity.png figures/shared_ogs.png figures/shared_ogs_blocks.png figures/parasite_go_common.png \
+FIGURES := figures/workflow.png figures/networks.png \
+	figures/alphafold_direct.png figures/parasite_similarity.png figures/shared_ogs.png figures/shared_ogs_themes.png figures/parasite_go_common_themes.png \
 	figures/multi_host.png figures/case_study.png figures/tissues_coverage.png \
 	figures/confidence.png figures/deeploc_pools_host.png figures/deeploc_pools_parasite.png \
 	figures/pf_case_study.png figures/web_interface.png
@@ -48,14 +41,14 @@ figures/workflow_body.svg: ../images/tissues/tissues_human.svg ../app/body_figur
 	cd .. && $(PYTHON) scripts/build_workflow_body.py
 
 # The proteins left after each stage of the pipeline on the host and parasite side of
-# each host-parasite pair: the counts behind Figure 3 and Supplementary Table S1, and a
+# each host-parasite pair: the counts in Supplementary Table S1, and a
 # log-axis funnel the paper does not use. Rereads the TISSUES downloads and the EggNOG
 # members file, so it takes a minute.
 figures/funnel.svg figures/funnel.png tables/funnel.csv tables/funnel_supplementary.csv: ../config.yml ../data/eligible_proteins.parquet ../data/predictions.parquet ../scripts/build_filter_funnel.py
 	cd .. && $(PYTHON) scripts/build_filter_funnel.py
 
-# Figure 3: the share of proteins each stage keeps from the one before, from the
-# funnel's counts, so it reruns without rereading the downloads.
+# The share of proteins each stage keeps from the one before, from the funnel's counts,
+# so it reruns without rereading the downloads. The paper does not use it.
 figures/funnel_shares.svg figures/funnel_shares.png tables/funnel_shares.csv: ../config.yml tables/funnel.csv ../scripts/build_funnel_shares.py ../scripts/build_filter_funnel.py
 	cd .. && $(PYTHON) scripts/build_funnel_shares.py
 
@@ -93,6 +86,14 @@ figures/parasite_go_shared.svg figures/parasite_go_shared.png tables/parasite_go
 # are enriched for, then the commonest of each lifestyle.
 figures/parasite_go_common.svg figures/parasite_go_common.png tables/parasite_go_common.csv tables/parasite_go_enriched.csv: ../config.yml ../data/predictions.parquet ../data/gos.parquet ../data/eligible_proteins.parquet ../app/web_utils.py ../scripts/build_parasite_go.py ../scripts/build_parasite_go_common.py
 	cd .. && $(PYTHON) scripts/build_parasite_go_common.py
+
+# The themes: the processes clustered on the host proteins the parasites reach in them.
+figures/parasite_go_themes.svg figures/parasite_go_themes.png tables/parasite_go_themes.csv: ../config.yml ../data/eligible_proteins.parquet ../app/web_utils.py tables/parasite_go_enriched.csv ../scripts/build_parasite_go_themes.py
+	cd .. && $(PYTHON) scripts/build_parasite_go_themes.py
+
+# The shared groups and the common processes, each grouped by theme instead of by lifestyle.
+figures/shared_ogs_themes.svg figures/shared_ogs_themes.png tables/shared_ogs_themes.csv figures/parasite_go_common_themes.svg figures/parasite_go_common_themes.png tables/parasite_go_common_themes.csv: ../config.yml ../data/predictions.parquet ../data/gos.parquet ../data/host_orthologs.parquet ../data/eligible_proteins.parquet ../app/web_utils.py tables/shared_ogs_blocks.csv tables/parasite_go_common.csv tables/parasite_go_themes.csv ../scripts/build_shared_ogs.py ../scripts/build_parasite_go.py ../scripts/build_shared_themes.py ../scripts/build_theme_blocks.py
+	cd .. && $(PYTHON) scripts/build_theme_blocks.py
 
 # How alike the interactomes of the parasites of human are, pair by pair.
 figures/parasite_similarity.svg figures/parasite_similarity.png tables/parasite_similarity.csv tables/parasite_similarity_medians.csv: ../config.yml ../data/predictions.parquet ../scripts/build_parasite_similarity.py
@@ -144,27 +145,31 @@ figures/confidence.svg figures/confidence.png tables/confidence.csv: ../config.y
 figures/deeploc_pools_host.svg figures/deeploc_pools_host.png figures/deeploc_pools_parasite.svg figures/deeploc_pools_parasite.png tables/deeploc_pools.csv: ../config.yml ../scripts/build_deeploc_pools_figure.py ../scripts/build_deeploc_figure.py
 	cd .. && $(PYTHON) scripts/build_deeploc_pools_figure.py
 
-figures: figures/workflow.png figures/alphafold_direct.png figures/funnel_shares.png figures/multi_host.png figures/shared_ogs.png figures/shared_ogs_blocks.png figures/parasite_go_common.png figures/parasite_similarity.png figures/case_study.png figures/networks.png figures/tissues_coverage.png figures/confidence.png figures/deeploc_pools_host.png figures/deeploc_pools_parasite.png figures/pf_case_study.png figures/web_interface.png
+figures: figures/workflow.png figures/alphafold_direct.png figures/multi_host.png figures/shared_ogs.png figures/shared_ogs_themes.png figures/parasite_go_common_themes.png figures/parasite_similarity.png figures/case_study.png figures/networks.png figures/tissues_coverage.png figures/confidence.png figures/deeploc_pools_host.png figures/deeploc_pools_parasite.png figures/pf_case_study.png figures/web_interface.png
 
 # The parasite table, in three renderings: .tex for the paper, .csv and .html
 # for pasting into Google Sheets / Docs.
 tables/parasites.tex: ../config.yml ../data/predictions.parquet ../scripts/build_parasite_table.py
 	cd .. && $(PYTHON) scripts/build_parasite_table.py
 
-# Supplementary Table S7: the parasite processes behind the predicted interactions.
+# Supplementary Table S5: the parasite processes behind the predicted interactions.
 tables/parasite_protein_go_enriched.csv: ../config.yml ../data/predictions.parquet ../data/gos.parquet ../data/eligible_proteins.parquet ../app/web_utils.py ../scripts/build_parasite_protein_go.py
 	cd .. && $(PYTHON) scripts/build_parasite_protein_go.py
 
-tables: tables/parasites.tex tables/parasite_protein_go_enriched.csv
+# Supplementary Table S2: the shared host groups, with the themes of those in the figure.
+tables/shared_ogs_supplementary.csv: tables/shared_ogs.csv tables/shared_ogs_themes.csv ../scripts/build_shared_ogs_supplementary.py
+	cd .. && $(PYTHON) scripts/build_shared_ogs_supplementary.py
 
-# Not a dependency of paper.pdf: the Zotero library changes under the Makefile's
-# feet, and a build that silently rewrote the bibliography would be worse than
-# one that used yesterday's.
-refs:
-	../.venv/bin/python $(ZOTERO) --collection postdoc --out refs.bib
+tables: tables/parasites.tex tables/funnel_supplementary.csv tables/shared_ogs_supplementary.csv tables/parasite_protein_go_enriched.csv
+
+# The rendered reference list as text and HTML, for pasting into a document.
+# Reads paper.bbl, so it needs a build that kept it.
+references:
+	tectonic --keep-intermediates paper.tex
+	cd .. && $(PYTHON) scripts/bbl_to_references.py
 
 clean:
 	rm -f paper.pdf paper.aux paper.bbl paper.bcf paper.blg paper.log \
 	      paper.out paper.run.xml paper.synctex.gz
 
-.PHONY: clean refs tables figures
+.PHONY: clean tables figures references

@@ -170,3 +170,6 @@ poster/*-inkscape-backup.svg
 logos/
 paper/alphafold/colabfold_out/
 paper/alphafold/colabfold_direct_input*.csv
+paper/scratch
+paper/case_study
+paper/references*

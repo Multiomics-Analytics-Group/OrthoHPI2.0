@@ -15,11 +15,13 @@ NETWORK = 'views/1_Predicted_Host-Parasite_PPIs.py'
 PARASITES_OF_HOST = 'views/2_Compare_Parasites.py'
 HOSTS_OF_PARASITE = 'views/4_Hosts_of_a_Parasite.py'
 ABOUT = 'views/3_About.py'
+HELP = 'views/5_Help.py'
 PAGES = [('Start', START),
          ('Overview', GENERAL),
          ('View network', NETWORK),
          ('Compare parasites', PARASITES_OF_HOST),
          ('Compare hosts', HOSTS_OF_PARASITE),
+         ('Help', HELP),
          ('About', ABOUT)]
 
 # pixels one line of a wrapped axis name takes, at plotly's default font
@@ -65,8 +67,8 @@ SUBTITLE = 'Orthology-predicted host–parasite protein–protein interactions'
 
 def navigation():
     '''
-    Every page of the app. The menu across the top shows About alone (see style.css): the
-    start page leads to the others and each of them leads back.
+    Every page of the app. The menu across the top shows Help and About alone (see
+    style.css): the start page leads to the others and each of them leads back.
     '''
     pages = [st.Page(path, title=label, default=path == START) for label, path in PAGES]
 

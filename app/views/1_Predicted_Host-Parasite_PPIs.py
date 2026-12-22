@@ -131,6 +131,8 @@ TABLE_HEIGHT = 400
 HOST, PARASITE = 'Host proteins', 'Parasite proteins'
 SIDES = (HOST, PARASITE)
 SIDE_COLUMN = 'Side'
+# the choice of the enrichment table that leaves both sides in
+ALL_SIDES = 'All'
 
 # named so a click on the body figure can set it on the following run
 TISSUE_FILTER_KEY = 'net_tissues'
@@ -1372,9 +1374,21 @@ with nav.body:
                         st.caption(f'{len(enrichment_table)} processes pass an FDR of {fdr} '
                                    f'({per_side}). Select rows to colour their proteins in the '
                                    'network below.')
+                        side_filter = st.segmented_control(
+                            'Show', (ALL_SIDES,) + SIDES, default=ALL_SIDES,
+                            key='enrichment_side', width='content') or ALL_SIDES
+                        if side_filter != ALL_SIDES:
+                            enrichment_table = enrichment_table[
+                                enrichment_table[SIDE_COLUMN] == side_filter]
+                        # rows are selected by position, so a selection does not carry over between sides
                         grid = st.dataframe(enrichment_table, width='stretch', height=TABLE_HEIGHT,
                                             hide_index=True, on_select='rerun',
-                                            selection_mode='multi-row', key='enrichment_table')
+                                            selection_mode='multi-row',
+                                            key=f'enrichment_table_{side_filter}',
+                                            column_config={
+                                                ENRICHMENT_COLUMN_NAMES[c]:
+                                                    st.column_config.NumberColumn(format='%.2e')
+                                                for c in ('p_value', 'fdr_bh')})
                         # a selection made before the FDR shortened the table can point past
                         # its end
                         selected_rows = enrichment_table.iloc[[r for r in grid.selection.rows

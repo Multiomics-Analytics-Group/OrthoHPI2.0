@@ -481,9 +481,8 @@ def page_header(title, host=None, parasite=None, back=None):
     The way back to the start page, drawn in `back` where the page gives a place for it,
     the title of an analysis page and the organisms it shows.
     '''
-    label = 'Change selection' if host or parasite else 'Back to start'
     with st.container(key='page_header', gap='small'):
-        if (back or st).button(label, icon=':material/arrow_back:', type='tertiary'):
+        if (back or st).button('Back to start', icon=':material/arrow_back:', type='tertiary'):
             st.switch_page(START)
         st.header(title, anchor=False)
         parts = []

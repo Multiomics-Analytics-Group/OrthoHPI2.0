@@ -152,7 +152,7 @@ figures: figures/workflow.png figures/alphafold_direct.png figures/multi_host.pn
 tables/parasites.tex: ../config.yml ../data/predictions.parquet ../scripts/build_parasite_table.py
 	cd .. && $(PYTHON) scripts/build_parasite_table.py
 
-# Supplementary Table S5: the parasite processes behind the predicted interactions.
+# Supplementary Table S3: the parasite processes behind the predicted interactions.
 tables/parasite_protein_go_enriched.csv: ../config.yml ../data/predictions.parquet ../data/gos.parquet ../data/eligible_proteins.parquet ../app/web_utils.py ../scripts/build_parasite_protein_go.py
 	cd .. && $(PYTHON) scripts/build_parasite_protein_go.py
 

@@ -1,0 +1,70 @@
+go_id,intracellular_genera,extracellular_genera,top,go_term,balance,untestable_in,theme
+GO:0031589,2,21,1.0,Cell-substrate adhesion,0.7777777777777779,,Cell–matrix adhesion and integrins
+GO:0097352,7,0,1.0,Autophagosome maturation,0.0,extracellular,Endolysosomal transport and fusion
+GO:0032984,7,0,1.0,Protein-containing complex disassembly,0.0,extracellular,Endolysosomal transport and fusion
+GO:0051701,4,20,0.9523809523809523,Biological process involved in interaction with host,0.625,,Host interaction and entry
+GO:0033627,3,20,0.9523809523809523,Cell adhesion mediated by integrin,0.689655172413793,,Cell–matrix adhesion and integrins
+GO:0019058,3,20,0.9523809523809523,Viral life cycle,0.689655172413793,,Host interaction and entry
+GO:0016032,3,20,0.9523809523809523,Viral process,0.689655172413793,,Host interaction and entry
+GO:0044000,3,20,0.9523809523809523,Movement in host,0.689655172413793,,Host interaction and entry
+GO:0044409,2,20,0.9523809523809523,Entry into host,0.7692307692307692,,Host interaction and entry
+GO:0046718,2,20,0.9523809523809523,Viral entry into host cell,0.7692307692307692,,Host interaction and entry
+GO:0034367,0,19,0.9047619047619048,Protein-containing complex remodeling,1.0,,Lipoprotein remodelling and phospholipases
+GO:0034369,0,19,0.9047619047619048,Plasma lipoprotein particle remodeling,1.0,,Lipoprotein remodelling and phospholipases
+GO:0034368,0,19,0.9047619047619048,Protein-lipid complex remodeling,1.0,,Lipoprotein remodelling and phospholipases
+GO:0007229,2,19,0.9047619047619048,Integrin-mediated signaling pathway,0.76,,Cell–matrix adhesion and integrins
+GO:0061025,6,12,0.8571428571428571,Membrane fusion,0.4,,Endolysosomal transport and fusion
+GO:0061726,6,0,0.8571428571428571,Mitochondrion disassembly,0.0,extracellular,Autophagy and starvation response
+GO:0048193,6,14,0.8571428571428571,Golgi vesicle transport,0.4375,,
+GO:0071825,0,18,0.8571428571428571,Protein-lipid complex subunit organization,1.0,,Lipoprotein remodelling and phospholipases
+GO:0071827,0,18,0.8571428571428571,Plasma lipoprotein particle organization,1.0,,Lipoprotein remodelling and phospholipases
+GO:0090174,6,13,0.8571428571428571,Organelle membrane fusion,0.41935483870967744,,Endolysosomal transport and fusion
+GO:0042594,6,0,0.8571428571428571,Response to starvation,0.0,,Autophagy and starvation response
+GO:0035493,6,0,0.8571428571428571,SNARE complex assembly,0.0,extracellular,Endolysosomal transport and fusion
+GO:0034446,5,18,0.8571428571428571,Substrate adhesion-dependent cell spreading,0.5454545454545454,,Cell–matrix adhesion and integrins
+GO:0097006,0,18,0.8571428571428571,Regulation of plasma lipoprotein particle levels,1.0,,Lipoprotein remodelling and phospholipases
+GO:0000422,6,0,0.8571428571428571,Autophagy of mitochondrion,0.0,extracellular,Autophagy and starvation response
+GO:0140029,6,2,0.8571428571428571,Exocytic process,0.1,,SNARE-mediated exocytosis
+GO:1902652,3,18,0.8571428571428571,Secondary alcohol metabolic process,0.6666666666666667,,Sterol metabolism
+GO:1903008,6,0,0.8571428571428571,Organelle disassembly,0.0,extracellular,Autophagy and starvation response
+GO:0048284,6,13,0.8571428571428571,Organelle fusion,0.41935483870967744,,Endolysosomal transport and fusion
+GO:0000045,6,0,0.8571428571428571,Autophagosome assembly,0.0,extracellular,Autophagy and starvation response
+GO:1905037,6,0,0.8571428571428571,Autophagosome organization,0.0,extracellular,Autophagy and starvation response
+GO:0016082,6,0,0.8571428571428571,Synaptic vesicle priming,0.0,extracellular,SNARE-mediated exocytosis
+GO:0008203,3,18,0.8571428571428571,Cholesterol metabolic process,0.6666666666666667,,Sterol metabolism
+GO:0007005,6,0,0.8571428571428571,Mitochondrion organization,0.0,,Autophagy and starvation response
+GO:0016079,6,0,0.8571428571428571,Synaptic vesicle exocytosis,0.0,,SNARE-mediated exocytosis
+GO:0007033,6,1,0.8571428571428571,Vacuole organization,0.052631578947368425,,Autophagy and starvation response
+GO:0006906,6,13,0.8571428571428571,Vesicle fusion,0.41935483870967744,,Endolysosomal transport and fusion
+GO:0016236,6,5,0.8571428571428571,Macroautophagy,0.2173913043478261,,Autophagy and starvation response
+GO:0006066,1,18,0.8571428571428571,Alcohol metabolic process,0.8571428571428571,,Sterol metabolism
+GO:0034374,0,17,0.8095238095238095,Low-density lipoprotein particle remodeling,1.0,,Lipoprotein remodelling and phospholipases
+GO:0016125,3,17,0.8095238095238095,Sterol metabolic process,0.6538461538461539,,Sterol metabolism
+GO:0007160,2,17,0.8095238095238095,Cell-matrix adhesion,0.7391304347826086,,Cell–matrix adhesion and integrins
+GO:0010744,0,17,0.8095238095238095,Positive regulation of macrophage derived foam cell differentiation,1.0,,Lipoprotein remodelling and phospholipases
+GO:0008202,0,17,0.8095238095238095,Steroid metabolic process,1.0,,Sterol metabolism
+GO:0071711,4,16,0.7619047619047619,Basement membrane organization,0.5714285714285714,,Cell–matrix adhesion and integrins
+GO:0007528,2,16,0.7619047619047619,Neuromuscular junction development,0.7272727272727274,,
+GO:0010743,0,16,0.7619047619047619,Regulation of macrophage derived foam cell differentiation,1.0,,Lipoprotein remodelling and phospholipases
+GO:0046470,0,16,0.7619047619047619,Phosphatidylcholine metabolic process,1.0,,Lipoprotein remodelling and phospholipases
+GO:0046434,0,16,0.7619047619047619,Organophosphate catabolic process,1.0,,Lipoprotein remodelling and phospholipases
+GO:0099500,5,0,0.7142857142857143,Vesicle fusion to plasma membrane,0.0,extracellular,SNARE-mediated exocytosis
+GO:0099003,5,1,0.7142857142857143,Vesicle-mediated transport in synapse,0.0625,,SNARE-mediated exocytosis
+GO:0007032,5,0,0.7142857142857143,Endosome organization,0.0,extracellular,Endolysosomal transport and fusion
+GO:1903963,0,15,0.7142857142857143,Arachidonate transport,1.0,,Lipoprotein remodelling and phospholipases
+GO:0099504,5,1,0.7142857142857143,Synaptic vesicle cycle,0.0625,,SNARE-mediated exocytosis
+GO:0007034,5,13,0.7142857142857143,Vacuolar transport,0.46428571428571425,,Endolysosomal transport and fusion
+GO:0140056,5,4,0.7142857142857143,Organelle localization by membrane tethering,0.21052631578947367,,SNARE-mediated exocytosis
+GO:0031669,5,0,0.7142857142857143,Cellular response to nutrient levels,0.0,,Autophagy and starvation response
+GO:0007041,5,14,0.7142857142857143,Lysosomal transport,0.48275862068965514,,Endolysosomal transport and fusion
+GO:0071826,5,0,0.7142857142857143,Ribonucleoprotein complex subunit organization,0.0,extracellular,Ribonucleoprotein assembly
+GO:0031629,5,0,0.7142857142857143,Synaptic vesicle fusion to presynaptic active zone membrane,0.0,extracellular,SNARE-mediated exocytosis
+GO:0008333,5,0,0.7142857142857143,Endosome to lysosome transport,0.0,,Endolysosomal transport and fusion
+GO:0009267,5,0,0.7142857142857143,Cellular response to starvation,0.0,,Autophagy and starvation response
+GO:0046475,0,15,0.7142857142857143,Glycerophospholipid catabolic process,1.0,,Lipoprotein remodelling and phospholipases
+GO:0014037,1,15,0.7142857142857143,Schwann cell differentiation,0.8333333333333333,,
+GO:0043687,5,0,0.7142857142857143,Post-translational protein modification,0.0,extracellular,
+GO:0016197,5,5,0.7142857142857143,Endosomal transport,0.25,,Endolysosomal transport and fusion
+GO:0022406,5,4,0.7142857142857143,Membrane docking,0.21052631578947367,,SNARE-mediated exocytosis
+GO:0022618,5,0,0.7142857142857143,Ribonucleoprotein complex assembly,0.0,extracellular,Ribonucleoprotein assembly
+GO:0050482,0,15,0.7142857142857143,Arachidonic acid secretion,1.0,,Lipoprotein remodelling and phospholipases

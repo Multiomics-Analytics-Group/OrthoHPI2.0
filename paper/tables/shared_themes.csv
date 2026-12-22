@@ -1,0 +1,30 @@
+theme,kind,id,name
+Extracellular matrix adhesion,group,KOG0994,Laminins
+Extracellular matrix adhesion,group,KOG1226,Integrin β subunits
+Extracellular matrix adhesion,group,KOG3781,Dystroglycan
+Extracellular matrix adhesion,group,KOG4257,Focal adhesion kinases
+Extracellular matrix adhesion,process,GO:0034446,Substrate adhesion-dependent cell spreading
+Extracellular matrix adhesion,process,GO:0033627,Cell adhesion mediated by integrin
+Lipids and lipoproteins,group,KOG2369,LCAT/PLA2G15 acyltransferases
+Lipids and lipoproteins,group,KOG4338,Apolipoprotein B
+Lipids and lipoproteins,group,KOG4087,Secreted phospholipases A2
+Lipids and lipoproteins,process,GO:1902652,Secondary alcohol metabolic process
+Lipids and lipoproteins,process,GO:0006066,Alcohol metabolic process
+Membrane fusion,group,KOG3065,SNAP25-family SNAREs
+Membrane fusion,group,KOG0860,VAMP SNAREs
+Membrane fusion,group,KOG0811,Syntaxins STX7/STX12
+Membrane fusion,group,KOG3251,Golgi SNARE GOSR2
+Membrane fusion,group,KOG1302,Sec1-family VPS33A/VPS33B
+Membrane fusion,group,KOG2066,HOPS subunit VPS41
+Membrane fusion,group,KOG2063,HOPS/CORVET VPS39/VPS3
+Membrane fusion,process,GO:0006906,Vesicle fusion
+Membrane fusion,process,GO:0007041,Lysosomal transport
+Autophagy,group,KOG0595,ULK kinases
+Autophagy,process,GO:0016236,Macroautophagy
+Autophagy,process,GO:0007033,Vacuole organization
+Others,group,KOG3540,Amyloid precursor proteins
+Others,group,KOG0782,Diacylglycerol kinases
+Others,group,KOG3058,Sphingomyelin synthases
+Others,group,KOG1348,Legumain
+Others,group,KOG1480,Netrin receptors UNC5
+Others,group,KOG4119,G protein γ subunits

@@ -277,6 +277,9 @@ localization, which we do for every host and parasite protein with DeepLoc
 assigned to a class when its class probability exceeds DeepLoc's own per-class
 threshold for the Accurate model (extracellular 0.617, cell membrane 0.565,
 cytoplasm 0.476, nucleus 0.501), and a protein can belong to several classes.
+The distributions of the class probabilities are shown in Supplementary
+Figures~\ref{fig:deeploc_pools_host} (host proteins)
+and~\ref{fig:deeploc_pools_parasite} (parasite proteins).
 
 \subsection{Homology transfer}
 Host--parasite PPIs are predicted by orthology-based transfer. The approach
@@ -573,7 +576,7 @@ While NPC1 and the sortilins are predicted in the interactions of many
 parasites, they are excluded from the figure, because each interaction is
 mediated by a single, conserved parasite protein family, the secreted NPC2-like
 proteins and the vitellogenins respectively. Enrichment analysis (Supplementary
-Table~S5) revealed that sterol transport is significantly over-represented
+Table~S3) revealed that sterol transport is significantly over-represented
 (FDR $\le 2 \times 10^{-9}$) in the three liver flukes
 (\textit{Opisthorchis felineus}, \textit{O.~viverrini} and \textit{Clonorchis
 sinensis}). In each
@@ -763,7 +766,7 @@ the predicted network to the blood stage (Figure~\ref{fig:pf_case_study}).
   confidence score. In (A) and (B), proteins and links that reach no later
   stage are greyed. In (D), a parasite protein is named by its STRING
   description, or by its gene name where it has none, and a host protein by its
-  gene name; the links of (C) and (D) are listed in Supplementary Table~S3. \textbf{(E)} Gene Ontology biological processes enriched
+  gene name; the links of (C) and (D) are listed in Supplementary Table~S5. \textbf{(E)} Gene Ontology biological processes enriched
   among the host proteins of each stage (Fisher's exact test against the host
   proteins the pipeline could have predicted, Benjamini--Hochberg FDR $<$
   0.05); each stage contributes its three best terms, leaving out a term
@@ -1012,18 +1015,7 @@ symbols reached. For the groups shown in the figure, the table also gives the th
 the protein family, the number of genera of each lifestyle left without the group's
 largest parasite group, and the lifestyles that cannot reach it.
 
-\textbf{Supplementary Table S3} (\texttt{pf\_case\_study\_links.csv}). The
-predicted interactions of stages C and D of Figure~\ref{fig:pf_case_study}, one
-row per interaction: the stage, the \textit{P.~falciparum} protein with its
-STRING identifier, gene name and description, the human protein with its STRING
-identifier and gene name, and the confidence score.
-
-\textbf{Supplementary Table S4} (\texttt{parasite\_go\_enriched.csv}). Every Gene
-Ontology biological process over-represented at FDR $\le 0.05$ among the human
-interactors of each parasite (Figure~\ref{fig:parasite_go}), with the odds ratio,
-the $p$-value and FDR, and the human proteins annotated to the process.
-
-\textbf{Supplementary Table S5} (\texttt{parasite\_protein\_go\_enriched.csv}).
+\textbf{Supplementary Table S3} (\texttt{parasite\_protein\_go\_enriched.csv}).
 Every Gene Ontology biological process over-represented at FDR $\le 0.05$ among
 the parasite proteins of each parasite with a predicted human interaction. Each
 parasite is tested with a one-sided Fisher's exact test against its own proteins
@@ -1031,6 +1023,17 @@ that passed the secretome filter, on processes annotated to more than 10 and
 fewer than 500 of them, and corrected with Benjamini--Hochberg. Given are the
 odds ratio, the $p$-value and FDR, the parasite proteins annotated to the
 process and the number of parasite orthologous groups they belong to.
+
+\textbf{Supplementary Table S4} (\texttt{parasite\_go\_enriched.csv}). Every Gene
+Ontology biological process over-represented at FDR $\le 0.05$ among the human
+interactors of each parasite (Figure~\ref{fig:parasite_go}), with the odds ratio,
+the $p$-value and FDR, and the human proteins annotated to the process.
+
+\textbf{Supplementary Table S5} (\texttt{pf\_case\_study\_links.csv}). The
+predicted interactions of stages C and D of Figure~\ref{fig:pf_case_study}, one
+row per interaction: the stage, the \textit{P.~falciparum} protein with its
+STRING identifier, gene name and description, the human protein with its STRING
+identifier and gene name, and the confidence score.
 
 \textbf{Supplementary Table S6} (\texttt{known\_ppis.csv}). The curated
 inter-species interactions IntAct holds for the host--parasite pairs of this
@@ -1040,72 +1043,14 @@ whether the pipeline reached the protein pair, the orthologous-group pair or the
 host protein alone.
 
 \subsection*{Supplementary figures}
-\textbf{Supplementary Figure~\ref{fig:networks}}. The predicted interactions of
-every host--parasite pair, split by the localization of the host protein.
-
-% paper/figures/networks.pdf is generated: `make figures` (see Makefile).
-\begin{figure}[p]
-  \captionsetup{name=Supplementary Figure}
-  \renewcommand{\thefigure}{S1}
-  \centering
-  \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/networks}
-  \caption{Predicted interactions of every host--parasite pair, one block per
-  host, parasites ordered by lifestyle and then taxonomic group. The bars are
-  split by the localization of the host proteins predicted by DeepLoc. The
-  strips give each parasite's taxonomic group and lifestyle. The counts are also
-  given, per host--parasite pair, in Table~\ref{tab:parasites}.}
-  \label{fig:networks}
-\end{figure}
-
-\textbf{Supplementary Figure~\ref{fig:confidence}}. Boxplots of the confidence
-scores of the predictions.
-
-% paper/figures/confidence.pdf is generated: `make figures` (see Makefile).
-\begin{figure}[p]
-  \captionsetup{name=Supplementary Figure}
-  \renewcommand{\thefigure}{S2}
-  \centering
-  \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/confidence}
-  \caption{Confidence scores of the predicted interactions of every
-  host--parasite pair, laid out as Supplementary
-  Figure~\ref{fig:networks}: one block per host, one box per parasite. The score of a prediction is the average of the
-  experimental and database evidence of the KOG--KOG link it was transferred
-  from; a link is kept only if one of the two is at least 0.7, so no score is
-  below 0.35. Boxes span the interquartile range with the median marked,
-  whiskers extend to 1.5 times the interquartile range, and outliers are not
-  drawn. \textit{T.~hominis} has a single prediction. The strips beside the
-  names give the lifestyle (outer) and the taxonomic group (inner).}
-  \label{fig:confidence}
-\end{figure}
-
-\textbf{Supplementary Figure~\ref{fig:tissues_coverage}}. TISSUES coverage for
-the different hosts at score threshold 1.0. Rat is missing coverage for several
-tissues, such as blood and skin.
-
-% paper/figures/tissues_coverage.png is generated: `make figures` (see Makefile).
-\begin{figure}[p]
-  \captionsetup{name=Supplementary Figure}
-  \renewcommand{\thefigure}{S3}
-  \centering
-  \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/tissues_coverage}
-  \caption{STRING proteins annotated to each tissue by TISSUES at a confidence
-  score of at least 1, the cutoff the tissue filter applies, for
-  \textbf{(A)}~human, \textbf{(B)}~rat, \textbf{(C)}~mouse and
-  \textbf{(D)}~pig. Only the tissues the configuration maps parasites to are
-  shown, sorted by the number of proteins; the subtitle of each panel gives how
-  many of them TISSUES annotates for that host and the size of its STRING
-  proteome. All panels share one axis.}
-  \label{fig:tissues_coverage}
-\end{figure}
-
-\textbf{Supplementary Figures S4 and S5}. DeepLoc probability distributions
+\textbf{Supplementary Figures S1 and S2}. DeepLoc probability distributions
 for the host (Figure~\ref{fig:deeploc_pools_host}) and parasite
 (Figure~\ref{fig:deeploc_pools_parasite}) proteins.
 
 % paper/figures/deeploc_pools_host.png is generated: `make figures` (see Makefile).
 \begin{figure}[p]
   \captionsetup{name=Supplementary Figure}
-  \renewcommand{\thefigure}{S4}
+  \renewcommand{\thefigure}{S1}
   \centering
   \includegraphics[width=\textwidth,keepaspectratio]{figures/deeploc_pools_host}
   \caption{DeepLoc~2 probabilities of the host proteins the localization filter
@@ -1123,7 +1068,7 @@ for the host (Figure~\ref{fig:deeploc_pools_host}) and parasite
 % paper/figures/deeploc_pools_parasite.png is generated: `make figures` (see Makefile).
 \begin{figure}[p]
   \captionsetup{name=Supplementary Figure}
-  \renewcommand{\thefigure}{S5}
+  \renewcommand{\thefigure}{S2}
   \centering
   \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/deeploc_pools_parasite}
   \caption{DeepLoc~2 probabilities of the whole proteome of each parasite, which
@@ -1135,6 +1080,44 @@ for the host (Figure~\ref{fig:deeploc_pools_host}) and parasite
   \label{fig:deeploc_pools_parasite}
 \end{figure}
 
+\textbf{Supplementary Figure~\ref{fig:networks}}. The predicted interactions of
+every host--parasite pair, split by the localization of the host protein.
+
+% paper/figures/networks.pdf is generated: `make figures` (see Makefile).
+\begin{figure}[p]
+  \captionsetup{name=Supplementary Figure}
+  \renewcommand{\thefigure}{S3}
+  \centering
+  \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/networks}
+  \caption{Predicted interactions of every host--parasite pair, one block per
+  host, parasites ordered by lifestyle and then taxonomic group. The bars are
+  split by the localization of the host proteins predicted by DeepLoc. The
+  strips give each parasite's taxonomic group and lifestyle. The counts are also
+  given, per host--parasite pair, in Table~\ref{tab:parasites}.}
+  \label{fig:networks}
+\end{figure}
+
+\textbf{Supplementary Figure~\ref{fig:confidence}}. Boxplots of the confidence
+scores of the predictions.
+
+% paper/figures/confidence.pdf is generated: `make figures` (see Makefile).
+\begin{figure}[p]
+  \captionsetup{name=Supplementary Figure}
+  \renewcommand{\thefigure}{S4}
+  \centering
+  \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/confidence}
+  \caption{Confidence scores of the predicted interactions of every
+  host--parasite pair, laid out as Supplementary
+  Figure~\ref{fig:networks}: one block per host, one box per parasite. The score of a prediction is the average of the
+  experimental and database evidence of the KOG--KOG link it was transferred
+  from; a link is kept only if one of the two is at least 0.7, so no score is
+  below 0.35. Boxes span the interquartile range with the median marked,
+  whiskers extend to 1.5 times the interquartile range, and outliers are not
+  drawn. \textit{T.~hominis} has a single prediction. The strips beside the
+  names give the lifestyle (outer) and the taxonomic group (inner).}
+  \label{fig:confidence}
+\end{figure}
+
 \textbf{Supplementary Figure~\ref{fig:alphafold_direct}}. AlphaFold~3 models
 of predicted interactions against the human complexes they were transferred
 from.
@@ -1142,7 +1125,7 @@ from.
 % paper/figures/alphafold_direct.png is generated: `make figures`.
 \begin{figure}[p]
   \captionsetup{name=Supplementary Figure}
-  \renewcommand{\thefigure}{S6}
+  \renewcommand{\thefigure}{S5}
   \centering
   \includegraphics[width=\textwidth]{figures/alphafold_direct}
   \caption{Structural modelling of interactions. AlphaFold 3 interface
@@ -1159,6 +1142,26 @@ from.
   the links in each quadrant: an interface in both models, only in the
   reference, only in the predicted link, or in neither.}
   \label{fig:alphafold_direct}
+\end{figure}
+
+\textbf{Supplementary Figure~\ref{fig:tissues_coverage}}. TISSUES coverage for
+the different hosts at score threshold 1.0. Rat is missing coverage for several
+tissues, such as blood and skin.
+
+% paper/figures/tissues_coverage.png is generated: `make figures` (see Makefile).
+\begin{figure}[p]
+  \captionsetup{name=Supplementary Figure}
+  \renewcommand{\thefigure}{S6}
+  \centering
+  \includegraphics[width=\textwidth,height=0.83\textheight,keepaspectratio]{figures/tissues_coverage}
+  \caption{STRING proteins annotated to each tissue by TISSUES at a confidence
+  score of at least 1, the cutoff the tissue filter applies, for
+  \textbf{(A)}~human, \textbf{(B)}~rat, \textbf{(C)}~mouse and
+  \textbf{(D)}~pig. Only the tissues the configuration maps parasites to are
+  shown, sorted by the number of proteins; the subtitle of each panel gives how
+  many of them TISSUES annotates for that host and the size of its STRING
+  proteome. All panels share one axis.}
+  \label{fig:tissues_coverage}
 \end{figure}
 
 \section*{Data and code availability}

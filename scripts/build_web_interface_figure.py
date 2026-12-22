@@ -1,12 +1,11 @@
 '''
-The web interface figure: one screenshot of each analysis of the app, laid out in two
-columns, each column's screenshots at one width and the columns as tall as each other,
-lettered down the first column and then the second.
+The web interface figure: screenshots of the app, laid out in columns, each column's
+screenshots at one width and the columns as tall as each other, lettered down the first
+column and then the second.
 
-  A  the start page, where the host and parasite are picked and an analysis opened
+  A  the start page, where the host is picked and an analysis opened, cut off above the
+     parasite picker
   B  View network, the network of one host-parasite pair and its filters
-  C  Compare parasites, the host interactors shared between each pair of parasites
-  D  Compare hosts, the interactions shared between and specific to each host
 
 The screenshots are paper/figures/web/*.png, taken from the running app by
 scripts/capture_web_screenshots.py. Writes paper/figures/web_interface.svg/.png.
@@ -24,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts import figure_style
 
 # the screenshots, column by column
-COLUMNS = [['start', 'network'], ['parasites', 'hosts']]
+COLUMNS = [['start', 'network']]
 # the name each screenshot's panel is titled with, after its letter
 TITLES = {
     'start': 'Start',
@@ -37,6 +36,8 @@ GAP = 0.2
 ROW_GAP = 0.08
 TITLE_ROOM = 0.2
 BORDER_COLOR = '#c7cfd9'
+# the pixel row each screenshot is cut off at, so the panels fit the page at full width
+CROP = {'start': 830}
 
 
 def column_widths(images):
@@ -52,7 +53,8 @@ def column_widths(images):
 
 def draw(columns, screenshot_dir, output_stem):
     figure_style.apply()
-    images = [[mpimg.imread(os.path.join(screenshot_dir, f'{name}.png')) for name in column]
+    images = [[mpimg.imread(os.path.join(screenshot_dir, f'{name}.png'))[:CROP.get(name)]
+               for name in column]
               for column in columns]
     widths = column_widths(images)
     panels = max(len(column) for column in columns)

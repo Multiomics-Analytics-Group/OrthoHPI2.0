@@ -9,7 +9,8 @@ and uninformative, and one that largely repeats a row already chosen is left out
 build_parasite_go.
 Writes paper/tables/parasite_go_common.csv (the rows, with the parasites and genera of each
 lifestyle enriched for them), paper/tables/parasite_go_enriched.csv (every process enriched for
-every parasite) and paper/figures/parasite_go_common.svg/.png (the dot matrix).
+every parasite) and paper/figures/parasite_go_common.svg/.png (the dot matrix, with a ring where
+a parasite reaches at least two proteins of a process without being enriched for it).
 '''
 import argparse
 import os
@@ -131,5 +132,6 @@ if __name__ == '__main__':
      [['parasite', 'taxid', 'lifestyle', 'go_id', 'go_term', 'n_proteins', 'odds_ratio',
        'p_value', 'fdr_bh', 'nodes']].to_csv(args.enriched_table, index=False))
     build_parasite_go.draw(config, enriched, rows, columns, backgrounds, args.figure,
-                           blocks=[(name, len(terms)) for name, terms in blocks])
+                           blocks=[(name, len(terms)) for name, terms in blocks],
+                           reached=tested[tested['fdr_bh'] > args.fdr])
     print(f'Wrote {args.figure}.svg and .png: {len(rows)} processes')

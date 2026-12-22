@@ -38,6 +38,8 @@ LABEL_CHARS = 44
 LEFT = 0.37
 # how a process that cannot be tested in a lifestyle is drawn
 UNTESTED = {'facecolor': '#f0f0f0', 'edgecolor': '#c4c4c4', 'hatch': '////', 'linewidth': 0}
+# the ring of a process a parasite reaches but is not enriched for
+RING = '#9a9a9a'
 # the rows a block's title takes above the block
 BLOCK_GAP = 1.4
 
@@ -60,8 +62,13 @@ def enrich(config, data_dir, predictions, host, min_score):
     return pd.concat(tests, ignore_index=True), backgrounds
 
 
-def draw(config, enriched, rows, columns, backgrounds, output_stem, blocks=()):
-    '''The dot matrix; `blocks` is [(title, rows in it)], in the order of `rows`, to title groups of rows.'''
+def draw(config, enriched, rows, columns, backgrounds, output_stem, blocks=(), reached=None):
+    '''
+    The dot matrix; `blocks` is [(title, rows in it)], in the order of `rows`, to title groups of
+    rows. `reached` holds the tests of the processes that are not enriched (taxid, go_id,
+    n_proteins), drawn as rings, so that a parasite reaching a process apart from enriched for
+    it shows.
+    '''
     figure_style.apply()
     parasites = config['parasites']
     taxon_colors = config['parasite_groups']
@@ -91,6 +98,11 @@ def draw(config, enriched, rows, columns, backgrounds, output_stem, blocks=()):
     points = ax.scatter([col_of[t] for t in dots['taxid']], [y_of[r] for r in dots['go_id']],
                         s=size(dots['n_proteins'].clip(upper=60)), c=dots['log_odds'],
                         cmap=cmap, norm=norm, linewidths=0, zorder=3)
+    if reached is not None:
+        rings = reached[reached['go_id'].isin(rows) & reached['taxid'].isin(col_of)]
+        ax.scatter([col_of[t] for t in rings['taxid']], [y_of[r] for r in rings['go_id']],
+                   s=size(rings['n_proteins'].clip(upper=60)), facecolors='none', edgecolors=RING,
+                   linewidths=0.6, zorder=2)
     # a process outside the term size limits in a lifestyle's pool cannot be enriched there
     for lifestyle, background in backgrounds.items():
         testable = set(utils.testable_terms(utils.prepare_go_background(background)))
@@ -135,8 +147,14 @@ def draw(config, enriched, rows, columns, backgrounds, output_stem, blocks=()):
     legends = figure_style.stack_legends(fig, left=0.01, blocks=[
         ('Taxonomic group', groups), ('Lifestyle', lifestyles)])
     height = fig.get_figheight()
-    fig.legend(handles=[Patch(label='Term size outside the limits', **UNTESTED)],
-               title='Not testable in this lifestyle', loc='lower left', frameon=False, handlelength=0.9,
+    blanks = [Patch(label='Term size outside the limits', **UNTESTED)]
+    if reached is not None:
+        blanks = [Patch(label='not testable', **UNTESTED)]
+        blanks.insert(0, Line2D([], [], linestyle='', marker='o', markerfacecolor='none',
+                                markeredgecolor=RING, markeredgewidth=0.6, markersize=np.sqrt(size(20)),
+                                label='proteins reached'))
+    fig.legend(handles=blanks, ncol=len(blanks), columnspacing=1.0,
+               title='Not enriched' if reached is not None else 'Not testable in this lifestyle', loc='lower left', frameon=False, handlelength=0.9,
                alignment='left', bbox_to_anchor=(0.33, 0.02 / height),
                title_fontsize=figure_style.FONT)
     fig.legend(handles=sizes, title='Annotated host proteins', loc='lower left',
